@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Números até 3500</title>
+<style>
+  :root{
+    --tinta:#2b2b2b; --fundo:#fbf6e9; --cartao:#fffdf6; --linha:#d9cdae; --azul:#2f6fb0; --azul2:#e6f0fa;
+    --ok:#2e7d4f; --okf:#e3f4ea; --aviso:#a65a08; --avisof:#fdeccf; --adj:#ffe58a; --comp:#bfe8d2;
+  }
+  *{box-sizing:border-box}
+  html{font-size:26px}
+  body{
+    margin:0;padding:.5rem .6rem 3rem;background:var(--fundo);color:var(--tinta);
+    font-family:Arial,Helvetica,sans-serif;font-size:1rem;line-height:1.7;
+    letter-spacing:.06em;word-spacing:.3em;text-align:left;font-style:normal;
+  }
+  .caixa{max-width:880px;margin:0 auto}
+  em,i{font-style:normal}
+  a,u{text-decoration:none}
+  h1{font-size:1.15rem;margin:.1rem 0 .3rem;line-height:1.3}
+  header{position:sticky;top:0;z-index:30;background:var(--fundo);padding:.35rem 0 .3rem;border-bottom:3px solid var(--linha)}
+  .topo{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+  .ferr{display:flex;gap:.35rem;flex-wrap:wrap}
+  .ferr button{font:inherit;font-size:.7rem;letter-spacing:.02em;padding:.15rem .6rem;min-height:2.2rem;border:2px solid var(--linha);border-radius:10px;background:#fff;color:var(--tinta);cursor:pointer}
+  .ferr button[aria-pressed="false"]{opacity:.65}
+  .prog{font-size:.7rem;color:#5b5b5b;letter-spacing:.03em}
+  .barra{height:10px;border-radius:6px;background:#e8e0c8;overflow:hidden;margin-top:.15rem}
+  .barra span{display:block;height:100%;width:0;background:var(--azul);transition:width .3s}
+  details{background:var(--cartao);border:2px solid var(--linha);border-radius:14px;padding:.2rem .8rem;margin:.6rem 0}
+  summary{cursor:pointer;font-weight:700;min-height:2.4rem;display:flex;align-items:center;font-size:.8rem}
+  details p,details li{font-size:.72rem;line-height:1.55}
+  details ul{padding-left:1.1rem;margin:.3rem 0}
+  .aviso-voz{background:var(--avisof);border:2px solid #e3b56f;border-radius:12px;padding:.3rem .8rem;margin:.5rem 0;font-size:.72rem;line-height:1.5}
+  .aviso-voz[hidden]{display:none}
+  body.sem-voz .ouvir,body.sem-voz .so-voz{display:none}
+  .ecra{margin-top:.8rem}
+  .instr{display:flex;gap:.6rem;align-items:flex-start;background:var(--azul2);border-radius:16px;padding:.5rem .8rem;margin-bottom:.8rem}
+  .instr p{margin:.15rem 0;font-size:1rem}
+  .ouvir{flex:none;font:inherit;font-size:.9rem;min-width:3rem;min-height:3rem;border-radius:50%;border:3px solid var(--azul);background:#fff;cursor:pointer;line-height:1;letter-spacing:0}
+  .ouvir.grande{border-radius:16px;padding:.2rem .9rem;font-size:.85rem;min-width:0;letter-spacing:.04em}
+  .ouvir:active,.ouvir.ativo{background:var(--azul);color:#fff}
+  .grelha{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+  @media (max-width:640px){html{font-size:22px}.grelha{grid-template-columns:1fr}}
+  .cartao{font:inherit;text-align:left;letter-spacing:inherit;word-spacing:inherit;background:var(--cartao);border:3px solid var(--linha);border-radius:16px;padding:.5rem .9rem;min-height:3.4rem;cursor:pointer;color:var(--tinta);position:relative;line-height:1.5}
+  .cartao:hover{border-color:#b7a878}
+  .cartao.sel{border-color:var(--azul);background:var(--azul2)}
+  .cartao.sel::after{content:"✔";position:absolute;right:.7rem;top:.4rem;color:var(--azul);font-weight:700}
+  .cartao.certo{border-color:var(--ok);background:var(--okf)}
+  .cartao.certo::after{content:"✔";position:absolute;right:.7rem;top:.4rem;color:var(--ok);font-weight:700}
+  .cartao.errado{border-color:var(--aviso);background:var(--avisof)}
+  .cartao.larga{grid-column:1/-1}
+  .tipo{display:block;font-size:.62rem;color:#5b5b5b;letter-spacing:.04em;margin-top:.1rem}
+  .nav{display:flex;gap:.7rem;margin-top:1rem;flex-wrap:wrap;align-items:center}
+  .btn{font:inherit;letter-spacing:.04em;font-size:.9rem;padding:.35rem 1.2rem;min-height:3.2rem;border-radius:14px;border:3px solid var(--azul);background:#fff;color:var(--azul);cursor:pointer;font-weight:700}
+  .btn.forte{background:var(--azul);color:#fff}
+  .btn[disabled]{opacity:.4;cursor:default}
+  .btn.disc{border-color:var(--linha);color:#4a4a4a;font-weight:400}
+  .msg{min-height:2.4rem;font-size:.9rem;margin-top:.6rem;padding:.2rem .8rem;border-radius:12px}
+  .msg.ok{background:var(--okf);color:var(--ok);font-weight:700}
+  .msg.tenta{background:var(--avisof);color:var(--aviso);font-weight:700}
+  .msg.info{background:var(--azul2)}
+  .par{background:var(--cartao);border:2px solid var(--linha);border-radius:16px;padding:.4rem .9rem;margin:0 0 .6rem}
+  .par h2{font-size:.62rem;letter-spacing:.06em;margin:.1rem 0 0;color:#6b6b6b;font-weight:400}
+  .par p{margin:.1rem 0;font-size:1rem}
+  .frase{border-radius:8px;padding:.05rem .15rem;cursor:pointer;display:inline}
+  .frase.lendo{background:#ffe9a8}
+  .adj{background:var(--adj);font-weight:700;border-radius:6px;padding:0 .1rem}
+  .comp{background:var(--comp);border-radius:6px;padding:0 .1rem}
+  body.sem-cores .adj,body.sem-cores .comp{background:none;font-weight:400}
+  .leg{display:flex;gap:.8rem;flex-wrap:wrap;font-size:.7rem;margin:.3rem 0 .6rem}
+  .verif{list-style:none;padding:0;margin:.4rem 0;font-size:.8rem}
+  .verif li{padding:.05rem 0}
+  .verif li::before{content:"✔ ";color:var(--ok);font-weight:700}
+  .espaco{display:inline-block;min-width:3.2rem;border-bottom:3px solid #8b8b8b;margin:0 .1rem;vertical-align:baseline}
+  .copia{background:var(--cartao);border:3px solid var(--azul);border-radius:18px;padding:.6rem 1rem;font-size:1.25rem;line-height:1.8;margin:.5rem 0}
+  .copia-rot{font-size:.7rem;color:#5b5b5b}
+  .pausa{position:fixed;inset:0;background:rgba(251,246,233,.97);z-index:60;display:none;align-items:center;justify-content:center;text-align:center;padding:1rem}
+  .pausa.ver{display:flex}
+  .pausa div{max-width:620px}
+  .res{background:var(--cartao);border:2px solid var(--linha);border-radius:16px;padding:.5rem 1rem;font-size:.8rem;line-height:1.6}
+
+  .num{font-size:1.9rem;font-weight:700;letter-spacing:.08em;text-align:center;margin:.3rem 0}
+  .ord{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;margin:.5rem 0}
+  .ord div{border:3px solid var(--linha);border-radius:14px;text-align:center;padding:.2rem .1rem;background:#fff}
+  .ord .l{font-size:.7rem;font-weight:700;letter-spacing:.03em}
+  .ord .v{font-size:1.6rem;font-weight:700}
+  .ord .s{display:flex;justify-content:center;gap:.3rem;margin-top:.1rem}
+  .ord .s button{font:inherit;font-size:1.1rem;min-width:2.6rem;min-height:2.6rem;border-radius:10px;border:2px solid var(--linha);background:var(--cartao);cursor:pointer}
+  .cUM{background:#fde6bf!important;border-color:#f2a93b!important}.cC{background:#d6f0de!important;border-color:#4cb36b!important}.cD{background:#fbd9d6!important;border-color:#e8665f!important}.cU{background:#d3e7f7!important;border-color:#3f9bd6!important}
+  .dig{display:inline-block;padding:0 .05em;border-radius:6px}
+  .cls{display:inline-flex;flex-direction:column;align-items:center;margin:0 .18em;vertical-align:top;border-bottom:3px solid #8b8b8b}
+  .cls small{font-size:.38em;font-weight:700;letter-spacing:.04em;word-spacing:0;color:#555;line-height:1.3;border-bottom:2px solid #bbb;margin-bottom:.1em;padding:0 .3em}
+  .dgs{display:inline-flex}
+  .alvo{font-size:1.1rem;text-align:center}
+  .reta{position:relative;height:3.2rem;margin:1rem .5rem .3rem;border-bottom:4px solid #555}
+  .reta i{position:absolute;bottom:-.2rem;width:3px;height:1.2rem;background:#555}
+  .reta b{position:absolute;bottom:-1.9rem;font-size:.55rem;transform:translateX(-50%);font-weight:400;letter-spacing:0;word-spacing:0}
+  .reta u{position:absolute;bottom:.2rem;transform:translateX(-50%);color:var(--azul);font-size:1.2rem}
+  textarea.copiar{position:fixed;left:-999px;top:0}
+</style>
+</head>
+<body>
+<div class="caixa">
+  <header>
+    <div class="topo">
+      <h1>Números até 3500</h1>
+      <div class="ferr">
+        <button id="bMenos" aria-label="Letra mais pequena">A−</button>
+        <button id="bMais" aria-label="Letra maior">A+</button>
+        <button id="bSom" aria-pressed="true" class="so-voz">Som: sim</button>
+        <button id="bCores" aria-pressed="true">Cores: sim</button>
+        <button id="bMenu">Menu</button><button id="bPausa">Pausa</button>
+      </div>
+    </div>
+    <div class="prog" id="prog">&nbsp;</div>
+    <div class="barra"><span id="barraP"></span></div>
+  </header>
+
+  <details id="pais">
+    <summary>Instruções para os pais</summary>
+    <p><b>O que é.</b> Treino dos números até 3 500: ler, formar, comparar e ordenar, com atenção ao valor de cada ordem (unidades de milhar, centenas, dezenas e unidades).</p>
+    <ul>
+      <li>Os botões com o altifalante leem os números e as instruções.</li>
+      <li>Quando falha, tem uma segunda tentativa. À segunda, a página mostra a resposta e segue. Não é preciso acertar para avançar.</li>
+      <li>Dura cerca de 10 a 15 minutos. Pode parar a meio e voltar mais tarde: no menu inicial escolhe-se o bloco por onde continuar (os blocos feitos ficam marcados neste computador). O botão «Menu» está sempre no topo.</li>
+      <li>O som funciona melhor no Microsoft Edge. A letra pode ser aumentada com A+.</li>
+      <li>No fim há um resumo. Pode enviá-lo ao professor se quiser. É opcional e só sai o que decidir enviar.</li>
+    </ul>
+  </details>
+  <div class="aviso-voz" id="avisoVoz" hidden></div>
+  <main class="ecra" id="ecra"></main>
+</div>
+<div class="pausa" id="pausa"><div><p style="font-size:1.1rem">Pausa.</p><p>Respira fundo. Bebe um pouco de água.</p><button class="btn forte" id="bContinuar">Continuar</button></div></div>
+<textarea class="copiar" id="areaCopia" aria-hidden="true" tabindex="-1"></textarea>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
+var NB='\u00a0';
+function f(n){var s=String(n);return n>=1000?s.slice(0,-3)+NB+s.slice(-3):s}
+var UN=['zero','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','catorze','quinze','dezasseis','dezassete','dezoito','dezanove'];
+var DZ=['','','vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa'];
+var CT=['','cento','duzentos','trezentos','quatrocentos','quinhentos','seiscentos','setecentos','oitocentos','novecentos'];
+function ate99(n){if(n<20)return UN[n];var d=Math.floor(n/10),u=n%10;return DZ[d]+(u?' e '+UN[u]:'')}
+function ate999(n){if(n===100)return 'cem';var c=Math.floor(n/100),r=n%100;if(!c)return ate99(r);return CT[c]+(r?' e '+ate99(r):'')}
+function extenso(n){if(n===0)return 'zero';var k=Math.floor(n/1000),r=n%1000;if(!k)return ate999(r);var mil=(k===1?'mil':ate999(k)+' mil');if(!r)return mil;return mil+((r<100||r%100===0)?' e ':' ')+ate999(r)}
+window.__extenso=extenso;
+
+var voz=null,somLigado=true,fala=0;
+function pontuar(v){var l=(v.lang||'').replace('_','-').toLowerCase();if(l.indexOf('pt-pt')!==0)return -99;var n=v.name||'',s=1;if(/natural|online|neural/i.test(n))s+=5;if(/raquel|h[eé]lia|joana|catarina|in[eê]s|fernanda/i.test(n))s+=4;if(/fernando|duarte|cristiano|diogo|tiago|daniel|male|masculin/i.test(n))s-=20;return s}
+function escolherVoz(){voz=null;try{var vs=speechSynthesis.getVoices(),best=0;for(var k=0;k<vs.length;k++){var p=pontuar(vs[k]);if(p>best){best=p;voz=vs[k]}}}catch(e){}
+  document.body.classList.toggle('sem-voz',!voz);var av=$('avisoVoz');
+  if(!voz){av.hidden=false;av.textContent='Este navegador não tem voz em português de Portugal. Para ouvir os números, abre esta página no Microsoft Edge.'}
+  else if(!/natural|online|neural/i.test(voz.name||'')){av.hidden=false;av.textContent='A voz deste navegador soa mais artificial. No Microsoft Edge a voz é mais natural.'}else av.hidden=true}
+if('speechSynthesis' in window){escolherVoz();try{speechSynthesis.addEventListener('voiceschanged',escolherVoz)}catch(e){}}else document.body.classList.add('sem-voz');
+function parar(){fala++;try{speechSynthesis.cancel()}catch(e){}}
+function falar(t,fim){if(!voz||!somLigado){if(fim)fim();return}parar();var id=++fala;
+  try{var u=new SpeechSynthesisUtterance(t);u.voice=voz;u.lang=voz.lang;u.rate=.85;u.onend=u.onerror=function(){if(id===fala&&fim)fim()};setTimeout(function(){if(id===fala)speechSynthesis.speak(u)},60)}catch(e){if(fim)fim()}}
+
+var ecra=$('ecra');
+var inicio=Date.now();
+var res={t:0,p:0,blocos:{}};
+function instr(t){return '<div class="instr"><button class="ouvir" data-fala="'+esc(t)+'" aria-label="Ouvir">🔊</button><div>'+t.split('\n').map(function(l){return '<p>'+esc(l)+'</p>'}).join('')+'</div></div>'}
+function digs(n){var s=String(n);while(s.length<4)s='0'+s;return s}
+function numHTML(n,dest){ // algarismos coloridos por ordem, com a classe por cima
+  var s=digs(n),cl=['cUM','cC','cD','cU'];
+  function d(i){return '<span class="dig '+cl[i]+(dest===i?' dest':'')+'">'+s[i]+'</span>'}
+  var h='';
+  if(n>=1000)h+='<span class="cls"><small>milhares</small><span class="dgs">'+d(0)+'</span></span>';
+  var ini=n>=1000?1:(n>=100?1:(n>=10?2:3));
+  var r='';for(var i=ini;i<4;i++)r+=d(i);
+  return h+'<span class="cls"><small>unidades</small><span class="dgs">'+r+'</span></span>'}
+/* ---- itens ---- */
+var B=[];
+/* Bloco 1: formar o número com as ordens */
+B.push({nome:'Formar números',itens:[2345,1608,3050,2430,3500].map(function(n){return {tipo:'build',n:n}})});
+/* Bloco 2: ouvir e escolher */
+B.push({nome:'Ouvir e escolher',itens:[
+ {tipo:'ouvir',n:2345,op:[2345,2435,2354]},{tipo:'ouvir',n:1608,op:[1068,1608,1680]},
+ {tipo:'ouvir',n:3050,op:[3005,3500,3050]},{tipo:'ouvir',n:2402,op:[2042,2420,2402]},
+ {tipo:'ouvir',n:3175,op:[3175,3715,3157]}]});
+/* Bloco 3: valor do algarismo */
+B.push({nome:'Valor de cada algarismo',itens:[
+ {tipo:'valor',n:2345,i:1,op:[3,30,300]},{tipo:'valor',n:3216,i:2,op:[1,10,100]},
+ {tipo:'valor',n:1870,i:0,op:[1,100,1000]},{tipo:'valor',n:2509,i:3,op:[9,90,900]},
+ {tipo:'valor',n:3042,i:2,op:[4,40,400]}]});
+/* Bloco 4: comparar e ordenar */
+B.push({nome:'Comparar e ordenar',itens:[
+ {tipo:'comp',a:2345,b:2435},{tipo:'comp',a:3120,b:3102},{tipo:'comp',a:1999,b:2001},
+ {tipo:'ord',l:[2435,2345,2354,2534]},{tipo:'ord',l:[3050,3005,3500,3150]}]});
+/* Bloco 5: grandeza (reta) e decomposição */
+B.push({nome:'Reta e decomposição',itens:[
+ {tipo:'reta',n:2345,op:['2'+NB+'000 e 2'+NB+'500','1'+NB+'500 e 2'+NB+'000','2'+NB+'500 e 3'+NB+'000'],ok:0},
+ {tipo:'reta',n:3175,op:['2'+NB+'500 e 3'+NB+'000','3'+NB+'000 e 3'+NB+'500','3'+NB+'500 e 4'+NB+'000'],ok:1},
+ {tipo:'reta',n:1608,op:['1'+NB+'500 e 2'+NB+'000','1'+NB+'000 e 1'+NB+'500','2'+NB+'000 e 2'+NB+'500'],ok:0},
+ {tipo:'dec',n:2345},{tipo:'dec',n:3206}]});
+var seq=[];B.forEach(function(b,bi){b.itens.forEach(function(it,ii){it.bi=bi;it.ii=ii;seq.push(it)})});
+var pos=-1,aqui={ok:false};
+var feitos={};try{feitos=JSON.parse(localStorage.getItem('num3500_feitos')||'{}')}catch(e){feitos={}}
+function marca(bi){feitos[bi]=1;try{localStorage.setItem('num3500_feitos',JSON.stringify(feitos))}catch(e){}}
+
+function topoItem(it){var b=B[it.bi];return '<div class="copia-rot">Bloco '+(it.bi+1)+' de '+B.length+' · '+esc(b.nome)+' · '+(it.ii+1)+' de '+b.itens.length+'</div>'}
+function regista(it,primeira){var b=res.blocos[it.bi]||(res.blocos[it.bi]={nome:B[it.bi].nome,t:0,p:0});b.t++;if(primeira)b.p++;res.t++;if(primeira)res.p++}
+function fimItem(it,primeira,fraseOk){
+  regista(it,primeira);if(it.ii===B[it.bi].itens.length-1)marca(it.bi);$('bSeg').disabled=false;
+  var m=$('msg');m.className='msg '+(primeira?'ok':'info');m.textContent=primeira?'Muito bem!':'Esta é a resposta. Vamos continuar.';
+  falar(fraseOk)}
+function ligarComum(){var bs=ecra.querySelectorAll('[data-fala]');for(var i=0;i<bs.length;i++)bs[i].addEventListener('click',function(){falar(this.getAttribute('data-fala'))});
+  }
+ecra.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-next]');if(t&&!t.disabled)ir(pos+1)});
+function navi(){return '<div class="msg" id="msg"></div><div class="nav"><button class="btn forte" id="bSeg" data-next="1" disabled>Continuar →</button></div>'}
+/* escolha com 2 tentativas */
+function escolha(it,ops,okIdx,html,fraseOk){
+  var tent=0,feito=false;
+  var btn=[].slice.call(ecra.querySelectorAll('#ops .cartao'));
+  btn.forEach(function(b,i){b.addEventListener('click',function(){
+    if(feito)return;
+    if(i===okIdx){feito=true;b.classList.add('certo');fimItem(it,tent===0,fraseOk)}
+    else{tent++;b.classList.add('errado');b.disabled=true;
+      if(tent>=2){feito=true;btn[okIdx].classList.add('certo');fimItem(it,false,fraseOk)}
+      else{$('msg').className='msg tenta';$('msg').textContent='Quase! Tenta outra vez.';falar('Quase! Tenta outra vez.')}}})})}
+function mostrarOps(ops){return '<div class="grelha" id="ops">'+ops.map(function(o){return '<button class="cartao larga" style="font-size:1.4rem;text-align:center">'+o+'</button>'}).join('')+'</div>'}
+
+function renderItem(it){
+  var h='';
+  if(it.tipo==='build'){
+    var v=[0,0,0,0],tent=0,feito=false;
+    h=instr('Forma o número.\nOuve e usa os botões + e −.')+topoItem(it)+
+      '<div class="alvo"><button class="ouvir grande" id="bOuve">🔊 Ouvir o número</button></div>'+
+      '<div class="alvo" style="margin-top:.3rem">'+esc(extenso(it.n))+'</div>'+
+      '<div class="ord" style="margin-bottom:0"><div style="border-style:dashed"><div class="l" style="font-size:.6rem">Classe dos milhares</div></div><div style="grid-column:2/5;border-style:dashed"><div class="l" style="font-size:.6rem">Classe das unidades</div></div></div><div class="ord" id="ord">'+['UM','C','D','U'].map(function(l,i){return '<div class="'+['cUM','cC','cD','cU'][i]+'"><div class="l">'+['Unid. de milhar','Centenas','Dezenas','Unidades'][i]+'</div><div class="v" id="v'+i+'">0</div><div class="s"><button data-i="'+i+'" data-d="-1" aria-label="menos">−</button><button data-i="'+i+'" data-d="1" aria-label="mais">+</button></div></div>'}).join('')+'</div>'+
+      '<div class="num" id="valor"><span class="cls"><small>unidades</small><span class="dgs"><span class="dig cU">0</span></span></span></div>'+
+      '<div class="nav"><button class="btn" id="bConf">Já formei</button></div>'+navi();
+    ecra.innerHTML=h;ligarComum();
+    function atual(){for(var i=0;i<4;i++)$('v'+i).textContent=v[i];var n=v[0]*1000+v[1]*100+v[2]*10+v[3];$('valor').innerHTML=numHTML(n);return n}
+    [].forEach.call(ecra.querySelectorAll('.s button'),function(b){b.addEventListener('click',function(){if(feito)return;var i=+b.getAttribute('data-i'),d=+b.getAttribute('data-d');v[i]=Math.max(0,Math.min(i===0?3:9,v[i]+d));atual();falar(String(v[i]))})});
+    $('bOuve').addEventListener('click',function(){falar(extenso(it.n))});
+    $('bConf').addEventListener('click',function(){
+      if(feito)return;var n=atual();
+      if(n===it.n){feito=true;fimItem(it,tent===0,extenso(it.n))}
+      else{tent++;
+        if(tent>=2){feito=true;var s=digs(it.n);for(var i=0;i<4;i++)v[i]=+s[i];atual();fimItem(it,false,extenso(it.n))}
+        else{$('msg').className='msg tenta';$('msg').textContent='Ainda não. Ouve outra vez e tenta de novo.';falar('Ainda não. Ouve outra vez e tenta de novo.')}}});
+    setTimeout(function(){falar(extenso(it.n))},400);
+  }else if(it.tipo==='ouvir'){
+    var ops=it.op.map(function(n){return n}),oi=ops.indexOf(it.n);
+    h=instr('Ouve o número e toca no que ouviste.')+topoItem(it)+'<div class="alvo"><button class="ouvir grande" id="bOuve">🔊 Ouvir</button></div>'+mostrarOps(ops.map(function(n){return numHTML(n)}))+navi();
+    ecra.innerHTML=h;ligarComum();$('bOuve').addEventListener('click',function(){falar(extenso(it.n))});
+    escolha(it,ops,oi,h,extenso(it.n));setTimeout(function(){falar(extenso(it.n))},400);
+  }else if(it.tipo==='valor'){
+    var nm=['unidades de milhar','centenas','dezenas','unidades'],vals=[1000,100,10,1],cor=['cUM','cC','cD','cU'][it.i];
+    var ops=it.op.map(function(x){return x*(it.i===0?1:1)});
+    var certo=Math.pow(10,3-it.i)*(+digs(it.n)[it.i]);
+    var opv=it.op.slice(),ok=opv.indexOf(certo);
+    if(ok<0){opv[0]=certo;ok=0}
+    h=instr('Quanto vale o algarismo colorido?')+topoItem(it)+'<div class="num">'+numHTML(it.n,it.i).replace('dig '+cor+' dest','dig '+cor+'" style="outline:4px solid #333')+'</div><div class="alvo"><button class="ouvir grande" id="bOuve">🔊 Ouvir o número</button></div>'+mostrarOps(opv.map(f))+navi();
+    ecra.innerHTML=h;ligarComum();$('bOuve').addEventListener('click',function(){falar(extenso(it.n))});
+    escolha(it,opv,ok,h,'O algarismo '+digs(it.n)[it.i]+' está nas '+nm[it.i]+'. Vale '+extenso(certo)+'.');
+  }else if(it.tipo==='comp'){
+    var sinal=it.a>it.b?'>':(it.a<it.b?'<':'='),ops=['>','<','='];
+    h=instr('Escolhe o sinal correto.')+topoItem(it)+'<div class="num">'+numHTML(it.a)+'&nbsp; ? &nbsp;'+numHTML(it.b)+'</div><div class="alvo"><button class="ouvir grande" id="bOuve">🔊 Ouvir</button></div>'+'<div class="grelha" id="ops" style="grid-template-columns:1fr 1fr 1fr">'+ops.map(function(o){return '<button class="cartao" style="font-size:1.9rem;text-align:center">'+o+'</button>'}).join('')+'</div>'+navi();
+    ecra.innerHTML=h;ligarComum();$('bOuve').addEventListener('click',function(){falar(extenso(it.a)+' e '+extenso(it.b))});
+    escolha(it,ops,ops.indexOf(sinal),h,extenso(it.a)+(sinal==='>'?' é maior do que ':sinal==='<'?' é menor do que ':' é igual a ')+extenso(it.b)+'.');
+  }else if(it.tipo==='ord'){
+    var cert=it.l.slice().sort(function(a,b){return a-b}),esc2=it.l.slice(),esc_=[],tent=0,feito=false;
+    function desenha(){
+      ecra.innerHTML=instr('Toca nos números, do mais pequeno para o maior.')+topoItem(it)+
+       '<div class="grelha" id="ops" style="grid-template-columns:1fr 1fr">'+esc2.map(function(n,i){var p=esc_.indexOf(n);return '<button class="cartao'+(p>=0?' sel':'')+'" data-n="'+n+'" style="font-size:1.5rem;text-align:center">'+numHTML(n)+(p>=0?'<span class="tipo">'+(p+1)+'.º</span>':'')+'</button>'}).join('')+'</div>'+
+       '<div class="nav"><button class="btn disc" id="bLimpa">Recomeçar</button></div>'+navi();
+      ligarComum();
+      [].forEach.call(ecra.querySelectorAll('#ops .cartao'),function(b){b.addEventListener('click',function(){
+        if(feito)return;var n=+b.getAttribute('data-n');if(esc_.indexOf(n)>=0)return;esc_.push(n);falar(extenso(n));
+        if(esc_.length===cert.length){
+          var ok=esc_.every(function(x,i){return x===cert[i]});
+          if(ok){feito=true;desenha();ecra.querySelectorAll('#ops .cartao').forEach(function(c){c.classList.add('certo')});fimItem(it,tent===0,'Muito bem! Do mais pequeno para o maior: '+cert.map(extenso).join(', ')+'.')}
+          else{tent++;if(tent>=2){feito=true;esc_=cert.slice();desenha();ecra.querySelectorAll('#ops .cartao').forEach(function(c){c.classList.add('certo')});fimItem(it,false,'Do mais pequeno para o maior: '+cert.map(extenso).join(', ')+'.')}
+            else{esc_=[];desenha();$('msg').className='msg tenta';$('msg').textContent='Quase! Compara primeiro os milhares, depois as centenas. Tenta outra vez.';falar('Quase! Tenta outra vez.')}}}
+        else desenha()})});
+      $('bLimpa').addEventListener('click',function(){if(!feito){esc_=[];desenha()}});
+    }
+    desenha();
+  }else if(it.tipo==='reta'){
+    var pc=function(n){return (n/4000*100)+'%'};
+    var marcas='';for(var m=0;m<=4000;m+=500){marcas+='<i style="left:'+pc(m)+'"></i><b style="left:'+pc(m)+'">'+f(m)+'</b>'}
+    h=instr('Onde fica este número na reta?\nEscolhe entre que dois números ele está.')+topoItem(it)+'<div class="num">'+numHTML(it.n)+'</div><div class="alvo"><button class="ouvir grande" id="bOuve">🔊 Ouvir</button></div>'+
+      '<div class="reta" style="margin-bottom:2.6rem">'+marcas+'<u style="left:'+pc(it.n)+'">▼</u></div>'+mostrarOps(it.op)+navi();
+    ecra.innerHTML=h;ligarComum();$('bOuve').addEventListener('click',function(){falar(extenso(it.n))});
+    var ex=it.op[it.ok].split(' e ').map(function(s){return extenso(+s.replace(/\u00a0/g,''))}).join(' e ');
+    escolha(it,it.op,it.ok,h,extenso(it.n)+' está entre '+ex+'.');
+  }else if(it.tipo==='dec'){
+    var s=digs(it.n),ps=[];['unidade de milhar','centena','dezena','unidade'].forEach(function(){});
+    var pl=['UM','C','D','U'],txt=[];for(var i=0;i<4;i++){if(+s[i])txt.push(s[i]+' '+pl[i])}
+    var op=[it.n,null,null];
+    var t=+s[0],c=+s[1],d=+s[2],u=+s[3];
+    function mk(a,b,c2,d2){return a*1000+b*100+c2*10+d2}
+    var o2=mk(t,d,c,u),o3=mk(t,c,u,d);if(o2===it.n)o2=mk(c||1,t,d,u);if(o3===it.n||o3===o2)o3=mk(t,c,d?d-1:d+1,u);
+    var ops=[it.n,o2,o3],ordem=[0,1,2];if(it.n===2345)ordem=[1,2,0];else ordem=[2,0,1];
+    var op2=ordem.map(function(k){return ops[k]}),ok=op2.indexOf(it.n);
+    h=instr('Que número é este?')+topoItem(it)+'<div class="num" style="font-size:1.3rem">'+txt.map(function(x,i){var o=pl.indexOf(x.split(' ')[1]);return '<span class="dig '+['cUM','cC','cD','cU'][o]+'">'+x+'</span>'}).join(' + ')+'</div><div class="alvo"><button class="ouvir grande" id="bOuve">🔊 Ouvir</button></div>'+mostrarOps(op2.map(function(n){return numHTML(n)}))+navi();
+    ecra.innerHTML=h;ligarComum();$('bOuve').addEventListener('click',function(){falar(txt.join(', ').replace(/ UM/,' unidades de milhar').replace(/ C/,' centenas').replace(/ D/,' dezenas').replace(/ U\b/,' unidades'))});
+    escolha(it,op2,ok,h,extenso(it.n)+'.');
+  }
+}
+
+/* ---- fluxo ---- */
+function pInicio(){
+  var bl=B.map(function(b,i){return '<button class="cartao larga" data-b="'+i+'" style="font-size:1rem"><b>Bloco '+(i+1)+'</b> · '+esc(b.nome)+(feitos[i]?' <span style="color:var(--ok)">✔ feito</span>':'')+'<span class="tipo">'+b.itens.length+' itens</span></button>'}).join('');
+  ecra.innerHTML=instr('Hoje vais treinar os números até três mil e quinhentos.\nEscolhe por onde queres começar.')+
+  '<div class="res">São 5 blocos pequenos. Podes parar quando quiseres e voltar mais tarde: escolhe o bloco onde ficaste. Se te enganares, tens outra tentativa; à segunda, a página mostra a resposta e seguimos.</div>'+
+  '<div class="nav"><button class="btn forte" id="bTudo">Começar do princípio →</button></div>'+
+  '<p class="copia-rot" style="margin-top:.8rem">Ou escolhe um bloco:</p><div class="grelha">'+bl+'</div>';
+  ligarComum();$('prog').textContent='Menu';$('barraP').style.width='0%';
+  $('bTudo').addEventListener('click',function(){pos=-1;ir(0)});
+  [].forEach.call(ecra.querySelectorAll('[data-b]'),function(b){b.addEventListener('click',function(){var bi=+b.getAttribute('data-b');var k=0;while(seq[k].bi!==bi)k++;pos=-1;ir(k)})});
+  setTimeout(function(){falar('Hoje vais treinar os números até três mil e quinhentos. Escolhe por onde queres começar.')},300)}
+function entreBlocos(bi){ // ecrã de pausa curta entre blocos
+  var b=B[bi];ecra.innerHTML=instr('Bloco '+(bi+1)+': '+b.nome+'.')+'<div class="res">'+(bi===0?'Vamos formar números com as ordens: unidades de milhar, centenas, dezenas e unidades.':'Faz uma pequena pausa se precisares. Quando quiseres, continua.')+'</div><div class="nav"><button class="btn forte" id="bSeg">Continuar →</button></div>';
+  ligarComum();$('bSeg').addEventListener('click',function(){renderIt()});setTimeout(function(){falar('Bloco '+(bi+1)+': '+b.nome+'.')},250)}
+var inter=false;
+function renderIt(){inter=false;var it=seq[pos];renderItem(it);window.scrollTo(0,0);
+  $('prog').textContent='Bloco '+(it.bi+1)+' de '+B.length+' · item '+(pos+1)+' de '+seq.length;$('barraP').style.width=Math.round((pos+1)/seq.length*100)+'%'}
+function ir(n){parar();
+  if(n<0){pos=-1;pInicio();$('prog').textContent=' ';return}
+  if(n>=seq.length){pos=seq.length;pFim();return}
+  var anterior=pos;pos=n;var it=seq[pos];
+  if(it.ii===0&&n>anterior){entreBlocos(it.bi);$('prog').textContent='Bloco '+(it.bi+1)+' de '+B.length;$('barraP').style.width=Math.round(pos/seq.length*100)+'%';window.scrollTo(0,0)}
+  else renderIt()}
+function resumo(){var min=Math.max(1,Math.round((Date.now()-inicio)/60000));
+  var l=['Números até 3'+NB+'500 — resumo da página','- Acertou à primeira em '+res.p+' de '+res.t+' itens.'];
+  Object.keys(res.blocos).forEach(function(k){var b=res.blocos[k];l.push('  · '+b.nome+': '+b.p+' de '+b.t)});
+  l.push('- Duração aproximada: '+min+' minutos.');l.push('- Voz usada: '+(voz?voz.name:'sem voz')+'.');return l.join('\n')}
+function pFim(){var r=resumo();
+  ecra.innerHTML=instr('Terminaste! Fizeste um bom trabalho.')+'<div class="res">'+esc(r).replace(/\n/g,'<br>')+'</div>'+
+  '<div class="nav"><button class="btn disc" id="bMenu2">Voltar ao menu</button></div><div class="nav"><button class="btn" id="bMail">Enviar ao professor</button><button class="btn disc" id="bCop">Copiar o resumo</button></div><div class="msg info" id="msg">Enviar é opcional. O email abre já escrito e só sai se carregares em enviar.</div>';
+  ligarComum();$('prog').textContent='Concluído';$('barraP').style.width='100%';
+  $('bMenu2').addEventListener('click',function(){pos=-1;pInicio()});
+  $('bMail').addEventListener('click',function(){location.href='mailto:Jf750430@edu.azores.gov.pt?subject='+encodeURIComponent('Números até 3500 — resumo')+'&body='+encodeURIComponent(r)});
+  $('bCop').addEventListener('click',function(){var a=$('areaCopia');a.value=r;a.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}if(!ok&&navigator.clipboard){try{navigator.clipboard.writeText(r);ok=true}catch(e){}}$('msg').textContent=ok?'Resumo copiado. Podes colá-lo num email.':'Não consegui copiar. Seleciona o texto acima e copia.'});
+  window.scrollTo(0,0)}
+
+var tam=26;function aplicaTam(){document.documentElement.style.fontSize=tam+'px'}
+$('bMenos').addEventListener('click',function(){if(tam>20){tam-=2;aplicaTam()}});
+$('bMais').addEventListener('click',function(){if(tam<38){tam+=2;aplicaTam()}});
+$('bSom').addEventListener('click',function(){somLigado=!somLigado;this.setAttribute('aria-pressed',somLigado);this.textContent='Som: '+(somLigado?'sim':'não');if(!somLigado)parar()});
+$('bCores').addEventListener('click',function(){var s=this.getAttribute('aria-pressed')==='true';this.setAttribute('aria-pressed',!s);this.textContent='Cores: '+(s?'não':'sim');document.body.classList.toggle('sem-cores',s);
+  var st=document.getElementById('semCoresCss');if(!st){st=document.createElement('style');st.id='semCoresCss';document.head.appendChild(st)}
+  st.textContent=s?'.cUM,.cC,.cD,.cU{background:#fff!important;border-color:var(--linha)!important}':''});
+$('bMenu').addEventListener('click',function(){parar();pos=-1;pInicio()});
+$('bPausa').addEventListener('click',function(){parar();$('pausa').classList.add('ver')});
+$('bContinuar').addEventListener('click',function(){$('pausa').classList.remove('ver')});
+pInicio();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quem será? · Texto descritivo</title>
+<style>
+  :root{
+    --tinta:#2b2b2b; --fundo:#fbf6e9; --cartao:#fffdf6; --linha:#d9cdae; --azul:#2f6fb0; --azul2:#e6f0fa;
+    --ok:#2e7d4f; --okf:#e3f4ea; --aviso:#a65a08; --avisof:#fdeccf; --adj:#ffe58a; --comp:#bfe8d2;
+  }
+  *{box-sizing:border-box}
+  html{font-size:26px}
+  body{
+    margin:0;padding:.5rem .6rem 3rem;background:var(--fundo);color:var(--tinta);
+    font-family:Arial,Helvetica,sans-serif;font-size:1rem;line-height:1.7;
+    letter-spacing:.06em;word-spacing:.3em;text-align:left;font-style:normal;
+  }
+  .caixa{max-width:880px;margin:0 auto}
+  em,i{font-style:normal}
+  a,u{text-decoration:none}
+  h1{font-size:1.15rem;margin:.1rem 0 .3rem;line-height:1.3}
+  header{position:sticky;top:0;z-index:30;background:var(--fundo);padding:.35rem 0 .3rem;border-bottom:3px solid var(--linha)}
+  .topo{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+  .ferr{display:flex;gap:.35rem;flex-wrap:wrap}
+  .ferr button{font:inherit;font-size:.7rem;letter-spacing:.02em;padding:.15rem .6rem;min-height:2.2rem;border:2px solid var(--linha);border-radius:10px;background:#fff;color:var(--tinta);cursor:pointer}
+  .ferr button[aria-pressed="false"]{opacity:.65}
+  .prog{font-size:.7rem;color:#5b5b5b;letter-spacing:.03em}
+  .barra{height:10px;border-radius:6px;background:#e8e0c8;overflow:hidden;margin-top:.15rem}
+  .barra span{display:block;height:100%;width:0;background:var(--azul);transition:width .3s}
+  details{background:var(--cartao);border:2px solid var(--linha);border-radius:14px;padding:.2rem .8rem;margin:.6rem 0}
+  summary{cursor:pointer;font-weight:700;min-height:2.4rem;display:flex;align-items:center;font-size:.8rem}
+  details p,details li{font-size:.72rem;line-height:1.55}
+  details ul{padding-left:1.1rem;margin:.3rem 0}
+  .aviso-voz{background:var(--avisof);border:2px solid #e3b56f;border-radius:12px;padding:.3rem .8rem;margin:.5rem 0;font-size:.72rem;line-height:1.5}
+  .aviso-voz[hidden]{display:none}
+  body.sem-voz .ouvir,body.sem-voz .so-voz{display:none}
+  .ecra{margin-top:.8rem}
+  .instr{display:flex;gap:.6rem;align-items:flex-start;background:var(--azul2);border-radius:16px;padding:.5rem .8rem;margin-bottom:.8rem}
+  .instr p{margin:.15rem 0;font-size:1rem}
+  .ouvir{flex:none;font:inherit;font-size:.9rem;min-width:3rem;min-height:3rem;border-radius:50%;border:3px solid var(--azul);background:#fff;cursor:pointer;line-height:1;letter-spacing:0}
+  .ouvir.grande{border-radius:16px;padding:.2rem .9rem;font-size:.85rem;min-width:0;letter-spacing:.04em}
+  .ouvir:active,.ouvir.ativo{background:var(--azul);color:#fff}
+  .grelha{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+  @media (max-width:640px){html{font-size:22px}.grelha{grid-template-columns:1fr}}
+  .cartao{font:inherit;text-align:left;letter-spacing:inherit;word-spacing:inherit;background:var(--cartao);border:3px solid var(--linha);border-radius:16px;padding:.5rem .9rem;min-height:3.4rem;cursor:pointer;color:var(--tinta);position:relative;line-height:1.5}
+  .cartao:hover{border-color:#b7a878}
+  .cartao.sel{border-color:var(--azul);background:var(--azul2)}
+  .cartao.sel::after{content:"✔";position:absolute;right:.7rem;top:.4rem;color:var(--azul);font-weight:700}
+  .cartao.certo{border-color:var(--ok);background:var(--okf)}
+  .cartao.certo::after{content:"✔";position:absolute;right:.7rem;top:.4rem;color:var(--ok);font-weight:700}
+  .cartao.errado{border-color:var(--aviso);background:var(--avisof)}
+  .cartao.larga{grid-column:1/-1}
+  .tipo{display:block;font-size:.62rem;color:#5b5b5b;letter-spacing:.04em;margin-top:.1rem}
+  .nav{display:flex;gap:.7rem;margin-top:1rem;flex-wrap:wrap;align-items:center}
+  .btn{font:inherit;letter-spacing:.04em;font-size:.9rem;padding:.35rem 1.2rem;min-height:3.2rem;border-radius:14px;border:3px solid var(--azul);background:#fff;color:var(--azul);cursor:pointer;font-weight:700}
+  .btn.forte{background:var(--azul);color:#fff}
+  .btn[disabled]{opacity:.4;cursor:default}
+  .btn.disc{border-color:var(--linha);color:#4a4a4a;font-weight:400}
+  .msg{min-height:2.4rem;font-size:.9rem;margin-top:.6rem;padding:.2rem .8rem;border-radius:12px}
+  .msg.ok{background:var(--okf);color:var(--ok);font-weight:700}
+  .msg.tenta{background:var(--avisof);color:var(--aviso);font-weight:700}
+  .msg.info{background:var(--azul2)}
+  .par{background:var(--cartao);border:2px solid var(--linha);border-radius:16px;padding:.4rem .9rem;margin:0 0 .6rem}
+  .par h2{font-size:.62rem;letter-spacing:.06em;margin:.1rem 0 0;color:#6b6b6b;font-weight:400}
+  .par p{margin:.1rem 0;font-size:1rem}
+  .frase{border-radius:8px;padding:.05rem .15rem;cursor:pointer;display:inline}
+  .frase.lendo{background:#ffe9a8}
+  .adj{background:var(--adj);font-weight:700;border-radius:6px;padding:0 .1rem}
+  .comp{background:var(--comp);border-radius:6px;padding:0 .1rem}
+  body.sem-cores .adj,body.sem-cores .comp{background:none;font-weight:400}
+  .leg{display:flex;gap:.8rem;flex-wrap:wrap;font-size:.7rem;margin:.3rem 0 .6rem}
+  .verif{list-style:none;padding:0;margin:.4rem 0;font-size:.8rem}
+  .verif li{padding:.05rem 0}
+  .verif li::before{content:"✔ ";color:var(--ok);font-weight:700}
+  .espaco{display:inline-block;min-width:3.2rem;border-bottom:3px solid #8b8b8b;margin:0 .1rem;vertical-align:baseline}
+  .copia{background:var(--cartao);border:3px solid var(--azul);border-radius:18px;padding:.6rem 1rem;font-size:1.25rem;line-height:1.8;margin:.5rem 0}
+  .copia-rot{font-size:.7rem;color:#5b5b5b}
+  .pausa{position:fixed;inset:0;background:rgba(251,246,233,.97);z-index:60;display:none;align-items:center;justify-content:center;text-align:center;padding:1rem}
+  .pausa.ver{display:flex}
+  .pausa div{max-width:620px}
+  .res{background:var(--cartao);border:2px solid var(--linha);border-radius:16px;padding:.5rem 1rem;font-size:.8rem;line-height:1.6}
+  textarea.copiar{position:fixed;left:-999px;top:0}
+</style>
+</head>
+<body>
+<div class="caixa">
+  <header>
+    <div class="topo">
+      <h1>Quem será? · Texto descritivo</h1>
+      <div class="ferr">
+        <button id="bMenos" aria-label="Letra mais pequena">A−</button>
+        <button id="bMais" aria-label="Letra maior">A+</button>
+        <button id="bSom" aria-pressed="true" class="so-voz">Som: sim</button>
+        <button id="bCores" aria-pressed="true">Cores: sim</button>
+        <button id="bMenu">Menu</button><button id="bPausa">Pausa</button>
+      </div>
+    </div>
+    <div class="prog" id="prog">&nbsp;</div>
+    <div class="barra"><span id="barraP"></span></div>
+  </header>
+
+  <details id="pais">
+    <summary>Instruções para os pais</summary>
+    <p><b>O que é.</b> Uma página para preparar o texto descritivo da ficha em papel «Quem será?». A criança escolhe as palavras em cartões, ouve o texto inteiro e, no fim, copia-o, frase a frase, para a ficha em papel. O texto é lido à turma na segunda-feira, dia 30 de novembro.</p>
+    <ul>
+      <li>Deixe-a escolher sozinha. Não há respostas proibidas na construção do texto.</li>
+      <li>Pode ler em voz alta se ela pedir. Os botões com o altifalante leem tudo.</li>
+      <li>Quando falha, a página deixa tentar outra vez e, à segunda, mostra a resposta e segue. Não é preciso acertar para avançar.</li>
+      <li>Demora cerca de 10 a 15 minutos. Se ela cansar, pode parar e continuar mais tarde: o botão «Menu» (no topo) mostra as quatro partes e ela escolhe por onde continuar. As escolhas do texto ficam guardadas neste computador.</li>
+      <li>O som funciona melhor no Microsoft Edge. A letra pode ser aumentada com o botão A+.</li>
+      <li>No fim há um resumo curto. Pode enviá-lo ao professor se quiser. É opcional e só sai o que decidir enviar.</li>
+    </ul>
+  </details>
+
+  <div class="aviso-voz" id="avisoVoz" hidden></div>
+
+  <main class="ecra" id="ecra"></main>
+</div>
+
+<div class="pausa" id="pausa">
+  <div>
+    <p style="font-size:1.1rem">Pausa.</p>
+    <p>Respira fundo. Bebe um pouco de água.</p>
+    <button class="btn forte" id="bContinuar">Continuar</button>
+  </div>
+</div>
+<textarea class="copiar" id="areaCopia" aria-hidden="true" tabindex="-1"></textarea>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- utilitários ---------- */
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
+/* marcação: {a|adjetivo} {c|comparação} */
+function fmt(s){return esc(s).replace(/\{([ac])\|([^}]*)\}/g,function(_,t,x){return '<span class="'+(t==='a'?'adj':'comp')+'">'+x+'</span>'})}
+function plain(s){return String(s).replace(/\{[ac]\|([^}]*)\}/g,'$1')}
+
+/* ---------- estado ---------- */
+var estado={g:null,abertura:null,altura:null,cabelo:null,olhos:null,dentro:[],comps:[],acao:null,fecho:null};
+var res={aq:[null,null,null]};
+try{var sv=JSON.parse(localStorage.getItem('quemsera_estado')||'null');if(sv&&typeof sv==='object')for(var k in estado)if(k in sv)estado[k]=sv[k]}catch(e){}
+function guarda(){try{localStorage.setItem('quemsera_estado',JSON.stringify(estado))}catch(e){}}
+function completo(){return !!(estado.g&&estado.abertura!==null&&estado.altura&&estado.cabelo&&estado.olhos&&estado.dentro.length===2&&estado.comps.length===2&&estado.acao&&estado.fecho!==null)}
+var inicio=Date.now();
+var passo=0;
+function G(m,f){return estado.g==='f'?f:m}
+
+/* ---------- voz ---------- */
+var voz=null,somLigado=true,fala=0;
+function pontuar(v){
+  var l=(v.lang||'').replace('_','-').toLowerCase(); if(l.indexOf('pt-pt')!==0)return -99;
+  var n=v.name||'',s=1;
+  if(/natural|online|neural/i.test(n))s+=5;
+  if(/raquel|h[eé]lia|joana|catarina|in[eê]s|fernanda/i.test(n))s+=4;
+  if(/fernando|duarte|cristiano|diogo|tiago|daniel|male|masculin/i.test(n))s-=20;
+  return s;
+}
+function escolherVoz(){
+  voz=null;
+  try{var vs=speechSynthesis.getVoices(),best=0;for(var k=0;k<vs.length;k++){var p=pontuar(vs[k]);if(p>best){best=p;voz=vs[k]}}}catch(e){}
+  document.body.classList.toggle('sem-voz',!voz);
+  var av=$('avisoVoz');
+  if(!voz){av.hidden=false;av.textContent='Este navegador não tem voz em português de Portugal. Para ouvir o texto, abre esta página no Microsoft Edge.'}
+  else if(!/natural|online|neural/i.test(voz.name||'')){av.hidden=false;av.textContent='A voz deste navegador soa mais artificial. No Microsoft Edge a voz é mais natural.'}
+  else av.hidden=true;
+}
+if('speechSynthesis' in window){escolherVoz();try{speechSynthesis.addEventListener('voiceschanged',escolherVoz)}catch(e){}}
+else{document.body.classList.add('sem-voz')}
+function parar(){fala++;try{speechSynthesis.cancel()}catch(e){}}
+function falar(t,fim){
+  if(!voz||!somLigado){if(fim)fim();return}
+  parar();var id=++fala;
+  try{
+    var u=new SpeechSynthesisUtterance(plain(t));u.voice=voz;u.lang=voz.lang;u.rate=.88;u.pitch=1;
+    u.onend=u.onerror=function(){if(id===fala&&fim)fim()};
+    setTimeout(function(){if(id===fala)speechSynthesis.speak(u)},60);
+  }catch(e){if(fim)fim()}
+}
+function lerSeq(els,textos,aoFim){
+  parar();
+  var i=0;
+  (function prox(){
+    els.forEach(function(e){e.classList.remove('lendo')});
+    if(i>=textos.length){if(aoFim)aoFim();return}
+    var k=i++;els[k].classList.add('lendo');
+    falar(textos[k],function(){els[k].classList.remove('lendo');prox()});
+  })();
+}
+
+/* ---------- dados ---------- */
+var MODELO=[
+  ['Vou falar de uma menina da minha turma.','Não digo o nome, por isso presta atenção às pistas!'],
+  ['É uma menina {a|alta}, de cabelo {a|ruivo} e {a|encaracolado}, {c|parecido com as chamas de uma fogueira}.',
+   'Tem olhos {a|verdes} {c|como folhas de alface} e corre {c|tão depressa como uma gazela}.',
+   'É muito {a|simpática} e {a|divertida}: ri-se {c|mais alto do que uma gaivota}!',
+   'Também é {a|generosa}, porque está sempre pronta a ajudar quem precisa.',
+   'No recreio, adora jogar à macaca e fazer cambalhotas.'],
+  ['Já tens pistas suficientes?','Então, quem será?']
+];
+var AQUEC=[
+  {txt:'O cabelo dele é macio como ____.',op:['uma nuvem','uma pedra','um prego'],ok:0,frase:'O cabelo dele é macio como uma nuvem.'},
+  {txt:'Ela é tão veloz como ____.',op:['um caracol','um foguete','uma pedra'],ok:1,frase:'Ela é tão veloz como um foguete.'},
+  {txt:'O sorriso dela é mais ____.',op:['pesado do que um camião','salgado do que o mar','luminoso do que o sol'],ok:2,frase:'O sorriso dela é mais luminoso do que o sol.'}
+];
+function abert(){return [
+  [ 'Vou falar de '+G('um menino','uma menina')+' da minha turma.','Não digo o nome, por isso presta atenção às pistas!'],
+  [ 'Tenho um segredo: vou descrever '+G('um colega','uma colega')+' sem dizer o nome.','Ouve com atenção!'],
+  [ 'Vou dar pistas sobre '+G('um menino','uma menina')+' da nossa turma.','O nome fica em segredo!']
+]}
+function altOps(){return [
+  {v:G('alto','alta'),rot:G('alto','alta'),adj:true},
+  {v:G('baixo','baixa'),rot:G('baixo','baixa'),adj:true},
+  {v:'de estatura média',rot:'de estatura média',adj:false}
+]}
+var CABELO=['ruivo','loiro','castanho','preto','liso','encaracolado'];
+var OLHOS=['grandes','escuros','claros','verdes','castanhos','azuis'];
+var DENTRO=[['simpático','simpática'],['divertido','divertida'],['alegre','alegre'],['calmo','calma'],['curioso','curiosa'],['generoso','generosa'],['brincalhão','brincalhona'],['corajoso','corajosa']];
+var COMPS=[
+  {pre:'Os olhos brilham ',c:'como duas estrelas',pos:'.',tipo:'como'},
+  {pre:'O cabelo é macio ',c:'como algodão',pos:'.',tipo:'como'},
+  {pre:'Corre ',c:'tão depressa como uma gazela',pos:'.',tipo:'tão… como'},
+  {pre:'O sorriso é ',c:'tão brilhante como o sol',pos:'.',tipo:'tão… como'},
+  {pre:'Ri-se ',c:'mais alto do que uma gaivota',pos:'.',tipo:'mais… do que'},
+  {pre:'Salta ',c:'mais alto do que um canguru',pos:'.',tipo:'mais… do que'}
+];
+var ACOES=['jogar à bola','desenhar','ler histórias','fazer cambalhotas','jogar à macaca','ouvir música','correr'];
+var FECHOS=[
+  ['Já tens pistas suficientes?','Então, quem será?'],
+  ['Consegues adivinhar?','Quem será?'],
+  ['Quem será?','Levanta a mão se já sabes!']
+];
+function compFrase(i){var c=COMPS[i];return c.pre+'{c|'+c.c+'}'+c.pos}
+
+/* texto construído: 3 parágrafos de frases */
+function texto(){
+  var altForm=estado.altura,altAdj=estado.altura&&estado.altura!=='de estatura média';
+  var d=estado.dentro.map(function(i){return DENTRO[i][estado.g==='f'?1:0]});
+  var p1=abert()[estado.abertura];
+  var s1='É '+G('um menino','uma menina')+' '+(altAdj?'{a|'+altForm+'}':altForm)+', de cabelo {a|'+estado.cabelo+'} e olhos {a|'+estado.olhos+'}.';
+  var s2='É muito {a|'+d[0]+'} e {a|'+d[1]+'}.';
+  var cs=estado.comps.slice().sort(function(a,b){return a-b}).map(compFrase);
+  var s3='No recreio, adora '+estado.acao+'.';
+  return [p1,[s1,s2].concat(cs).concat([s3]),FECHOS[estado.fecho]];
+}
+function contagens(){
+  var altAdj=estado.altura&&estado.altura!=='de estatura média';
+  return {adj:(altAdj?1:0)+4,comp:2,par:3};
+}
+
+/* ---------- construção de ecrãs ---------- */
+var ecra=$('ecra');
+function instr(t){return '<div class="instr"><button class="ouvir" data-fala="'+esc(t)+'" aria-label="Ouvir">🔊</button><div>'+t.split('\n').map(function(l){return '<p>'+esc(l)+'</p>'}).join('')+'</div></div>'}
+function nav(opts){
+  opts=opts||{};
+  return '<div class="nav">'+
+    (opts.voltar===false?'':'<button class="btn disc" id="bVoltar">← Voltar</button>')+
+    (opts.extra||'')+
+    '<button class="btn forte" id="bSeg"'+(opts.off?' disabled':'')+'>'+(opts.seg||'Continuar')+' →</button></div>';
+}
+function ligarComum(){
+  var bs=ecra.querySelectorAll('[data-fala]');
+  for(var i=0;i<bs.length;i++){bs[i].addEventListener('click',function(){falar(this.getAttribute('data-fala'))})}
+  var v=$('bVoltar');if(v)v.addEventListener('click',function(){ir(passo-1)});
+}
+
+var TOTAL=17;
+
+/* 0 — menu */
+function p0(){
+  var ok=completo();
+  var parte=function(n,t,sub,dis){return '<button class="cartao larga" data-ir="'+n+'"'+(dis?' disabled style="opacity:.5"':'')+'><b>'+t+'</b><span class="tipo">'+sub+'</span></button>'};
+  ecra.innerHTML=instr('Pensa num colega da turma.\nNão digas o nome a ninguém. Vais descrevê-lo com pistas.')+
+   '<div class="res">Na segunda-feira, dia 30, vais ler o teu texto aos colegas, e eles vão tentar adivinhar quem é. Escreve só coisas simpáticas e verdadeiras.</div>'+
+   '<div class="nav"><button class="btn forte" id="bSeg">Começar do princípio →</button></div>'+
+   '<p class="copia-rot" style="margin-top:.8rem">Ou continua por onde ficaste:</p><div class="grelha">'+
+   parte(2,'1. Texto-modelo e aquecimento','ouvir o exemplo e treinar comparações',false)+
+   parte(estado.g?6:1,'2. Escolher as palavras do meu texto',estado.g?'já escolheste o género; podes refazer as escolhas':'começa por escolher menino ou menina',false)+
+   parte(14,'3. Ler o meu texto','precisa das escolhas feitas',!ok)+
+   parte(15,'4. Copiar para a ficha em papel','precisa das escolhas feitas',!ok)+'</div>';
+  ligarComum();
+  $('bSeg').addEventListener('click',function(){ir(1)});
+  [].forEach.call(ecra.querySelectorAll('[data-ir]'),function(b){b.addEventListener('click',function(){if(!b.disabled)ir(+b.getAttribute('data-ir'))})});
+}
+/* 1 — género */
+function p1(){
+  ecra.innerHTML=instr('O teu colega é um menino ou uma menina?')+
+   '<div class="grelha"><button class="cartao'+(estado.g==='m'?' sel':'')+'" data-g="m">Um menino</button><button class="cartao'+(estado.g==='f'?' sel':'')+'" data-g="f">Uma menina</button></div>'+
+   nav({off:!estado.g});
+  ligarComum();
+  var cs=ecra.querySelectorAll('[data-g]');
+  for(var i=0;i<cs.length;i++){cs[i].addEventListener('click',function(){
+    estado.g=this.getAttribute('data-g');
+    for(var j=0;j<cs.length;j++)cs[j].classList.remove('sel');
+    this.classList.add('sel');$('bSeg').disabled=false;
+    falar(estado.g==='f'?'Uma menina':'Um menino');
+  })}
+  $('bSeg').addEventListener('click',function(){ir(2)});
+}
+/* 2 — texto-modelo */
+function p2(){
+  var h='';
+  MODELO.forEach(function(p,i){
+    h+='<div class="par"><h2>'+(i+1)+'.º parágrafo</h2><p>'+p.map(function(s,k){return '<span class="frase" data-p="'+i+'" data-k="'+k+'">'+fmt(s)+'</span>'}).join(' ')+'</p></div>';
+  });
+  ecra.innerHTML=instr('Ouve e lê o texto-modelo.\nAs palavras amarelas dizem como é. As palavras verdes comparam.')+
+   '<div class="leg"><span><span class="adj">como é</span></span><span><span class="comp">comparação</span></span></div>'+h+
+   '<div class="nav"><button class="btn disc" id="bVoltar">← Voltar</button><button class="ouvir grande" id="bTudo">🔊 Ouvir o texto todo</button><button class="btn forte" id="bSeg">Continuar →</button></div>';
+  ligarComum();
+  var fr=[].slice.call(ecra.querySelectorAll('.frase'));
+  var tx=[];MODELO.forEach(function(p){p.forEach(function(s){tx.push(s)})});
+  fr.forEach(function(e,i){e.addEventListener('click',function(){lerSeq([e],[tx[i]])})});
+  $('bTudo').addEventListener('click',function(){lerSeq(fr,tx)});
+  $('bSeg').addEventListener('click',function(){parar();ir(3)});
+}
+/* 3-5 — aquecimento */
+function pAq(k){
+  return function(){
+    var q=AQUEC[k],tent=0,feito=false;
+    ecra.innerHTML=instr('Escolhe a palavra que completa a frase.')+
+     '<div class="par"><p>'+esc(q.txt).replace('____','<span class="espaco"></span>')+'</p></div>'+
+     '<div class="grelha" id="ops">'+q.op.map(function(o,i){return '<button class="cartao larga" data-i="'+i+'">'+esc(o)+'</button>'}).join('')+'</div>'+
+     '<div class="msg" id="msg"></div>'+nav({off:true});
+    ligarComum();
+    var ops=[].slice.call(ecra.querySelectorAll('#ops .cartao'));
+    ops.forEach(function(b){b.addEventListener('click',function(){
+      if(feito)return;
+      var i=+b.getAttribute('data-i');
+      if(i===q.ok){
+        feito=true;b.classList.add('certo');
+        if(res.aq[k]===null)res.aq[k]=(tent===0);
+        $('msg').className='msg ok';$('msg').textContent='Muito bem!';
+        $('bSeg').disabled=false;falar(q.frase);
+      }else{
+        tent++;b.classList.add('errado');b.disabled=true;
+        if(tent>=2){
+          feito=true;if(res.aq[k]===null)res.aq[k]=false;
+          ops[q.ok].classList.add('certo');
+          $('msg').className='msg info';$('msg').textContent='Esta é a resposta. Vamos continuar.';
+          $('bSeg').disabled=false;falar(q.frase);
+        }else{$('msg').className='msg tenta';$('msg').textContent='Quase! Tenta outra vez.';falar('Quase! Tenta outra vez.')}
+      }
+    })});
+    $('bSeg').addEventListener('click',function(){ir(passo+1)});
+  };
+}
+/* escolha simples genérica */
+function pEscolha(chave,instrucao,getOps,seg){
+  return function(){
+    var ops=getOps();
+    ecra.innerHTML=instr(instrucao)+
+     '<div class="grelha" id="ops">'+ops.map(function(o,i){return '<button class="cartao'+(estado[chave]===o.v?' sel':'')+'" data-i="'+i+'">'+o.h+'</button>'}).join('')+'</div>'+
+     nav({off:estado[chave]===null||estado[chave]===undefined});
+    ligarComum();
+    var bs=[].slice.call(ecra.querySelectorAll('#ops .cartao'));
+    bs.forEach(function(b){b.addEventListener('click',function(){
+      var o=ops[+b.getAttribute('data-i')];
+      estado[chave]=o.v;
+      bs.forEach(function(x){x.classList.remove('sel')});b.classList.add('sel');
+      $('bSeg').disabled=false;falar(o.fala);
+    })});
+    $('bSeg').addEventListener('click',function(){parar();ir(passo+1)});
+  };
+}
+/* escolha múltipla (2) */
+function pMulti(chave,instrucao,getOps,n){
+  return function(){
+    var ops=getOps();
+    ecra.innerHTML=instr(instrucao)+
+     '<div class="grelha" id="ops">'+ops.map(function(o,i){return '<button class="cartao'+(estado[chave].indexOf(o.v)>=0?' sel':'')+'" data-i="'+i+'">'+o.h+'</button>'}).join('')+'</div>'+
+     '<div class="msg info" id="msg"></div>'+nav({off:estado[chave].length!==n});
+    ligarComum();
+    var bs=[].slice.call(ecra.querySelectorAll('#ops .cartao'));
+    function atual(){
+      var f=n-estado[chave].length;
+      $('msg').textContent=f>0?'Falta'+(f>1?'m '+f+' escolhas.':' 1 escolha.'):'Tens as '+n+' escolhas. Podes continuar.';
+      $('bSeg').disabled=f!==0;
+    }
+    atual();
+    bs.forEach(function(b){b.addEventListener('click',function(){
+      var o=ops[+b.getAttribute('data-i')],ix=estado[chave].indexOf(o.v);
+      if(ix>=0){estado[chave].splice(ix,1);b.classList.remove('sel')}
+      else if(estado[chave].length<n){estado[chave].push(o.v);b.classList.add('sel');falar(o.fala)}
+      else{$('msg').textContent='Já tens '+n+'. Toca numa escolhida para a tirar.'}
+      atual();
+    })});
+    $('bSeg').addEventListener('click',function(){parar();ir(passo+1)});
+  };
+}
+/* 14 — texto inteiro */
+function p14(){
+  var t=texto(),h='',tx=[];
+  t.forEach(function(p,i){
+    h+='<div class="par"><h2>'+(i+1)+'.º parágrafo</h2><p>'+p.map(function(s){tx.push(s);return '<span class="frase">'+fmt(s)+'</span>'}).join(' ')+'</p></div>';
+  });
+  var c=contagens();
+  ecra.innerHTML=instr('Este é o teu texto.\nOuve-o e lê-o em voz alta, como vais fazer na segunda-feira.')+
+    '<div class="leg"><span><span class="adj">como é</span></span><span><span class="comp">comparação</span></span></div>'+h+
+    '<div class="res"><b>Revisão:</b><ul class="verif"><li>Não tem o nome do colega.</li><li>Tem '+c.adj+' adjetivos (a ficha pede pelo menos 4).</li><li>Tem '+c.comp+' comparações (a ficha pede pelo menos 2).</li><li>Tem 3 parágrafos: apresenta, descreve e termina com um desafio.</li></ul></div>'+
+    '<div class="nav"><button class="btn disc" id="bVoltar">← Voltar</button><button class="ouvir grande" id="bTudo">🔊 Ouvir o texto todo</button><button class="btn forte" id="bSeg">Copiar para o papel →</button></div>';
+  ligarComum();
+  var fr=[].slice.call(ecra.querySelectorAll('.frase'));
+  fr.forEach(function(e,i){e.addEventListener('click',function(){lerSeq([e],[tx[i]])})});
+  $('bTudo').addEventListener('click',function(){lerSeq(fr,tx)});
+  $('bSeg').addEventListener('click',function(){parar();ir(15)});
+}
+/* 15 — copiar frase a frase */
+var kc=0;
+function p15(){
+  var t=texto(),lista=[];
+  t.forEach(function(p,i){p.forEach(function(s,k){lista.push({s:s,p:i+1,k:k+1,n:p.length})})});
+  if(kc>=lista.length)kc=lista.length-1;if(kc<0)kc=0;
+  var it=lista[kc];
+  ecra.innerHTML=instr('Agora copia o teu texto para a ficha em papel.\nUma frase de cada vez.')+
+    '<div class="copia-rot">'+it.p+'.º parágrafo · frase '+it.k+' de '+it.n+' · '+(kc+1)+' de '+lista.length+' no total</div>'+
+    '<div class="copia">'+esc(plain(it.s))+'</div>'+
+    '<div class="res">Copia com a tua letra. Começa com letra maiúscula e acaba com ponto, de interrogação ou de exclamação.</div>'+
+    '<div class="nav"><button class="ouvir grande" id="bOuve">🔊 Ouvir</button><button class="btn disc" id="bAnt"'+(kc===0?' disabled':'')+'>← Anterior</button><button class="btn forte" id="bProx">'+(kc===lista.length-1?'Terminei':'Seguinte')+' →</button></div>'+
+    '<div class="nav"><button class="btn disc" id="bVoltar">← Voltar ao texto</button></div>';
+  ligarComum();
+  $('bOuve').addEventListener('click',function(){falar(it.s)});
+  $('bAnt').addEventListener('click',function(){kc--;p15()});
+  $('bProx').addEventListener('click',function(){parar();if(kc===lista.length-1){kc=0;ir(16)}else{kc++;p15();window.scrollTo(0,0)}});
+  $('bVoltar').addEventListener('click',function(){kc=0;ir(14)});
+  falar(it.s);
+}
+/* 16 — fim */
+function resumo(){
+  var feitos=res.aq.filter(function(x){return x===true}).length;
+  var min=Math.max(1,Math.round((Date.now()-inicio)/60000));
+  return 'Quem será? · Texto descritivo — resumo da página\n'+
+    '- Aquecimento (comparações): acertou à primeira em '+feitos+' de 3.\n'+
+    '- Texto construído: sim.\n'+
+    '- Duração aproximada: '+min+' minutos.\n'+
+    '- Voz usada: '+(voz?voz.name:'sem voz')+'.';
+}
+function p16(){
+  var r=resumo();
+  ecra.innerHTML=instr('Terminaste! Fizeste um bom trabalho.\nSe quiseres, podes ouvir o texto outra vez antes de o ler à turma.')+
+    '<div class="res" id="resTxt">'+esc(r).replace(/\n/g,'<br>')+'</div>'+
+    '<div class="nav"><button class="btn" id="bMail">Enviar ao professor</button><button class="btn disc" id="bCop">Copiar o resumo</button></div>'+
+    '<div class="msg info" id="msg">Enviar é opcional. O email abre já escrito e só sai se carregares em enviar.</div>'+
+    '<div class="nav"><button class="btn disc" id="bVoltar">← Voltar</button><button class="btn disc" id="bOutra">Ouvir o texto outra vez</button></div>';
+  ligarComum();
+  $('bMail').addEventListener('click',function(){
+    var s='Texto descritivo — resumo';
+    location.href='mailto:Jf750430@edu.azores.gov.pt?subject='+encodeURIComponent(s)+'&body='+encodeURIComponent(r);
+  });
+  $('bCop').addEventListener('click',function(){
+    var a=$('areaCopia');a.value=r;a.select();
+    var ok=false;try{ok=document.execCommand('copy')}catch(e){}
+    if(!ok&&navigator.clipboard){try{navigator.clipboard.writeText(r);ok=true}catch(e){}}
+    $('msg').textContent=ok?'Resumo copiado. Podes colá-lo num email.':'Não consegui copiar. Seleciona o texto acima e copia.';
+  });
+  $('bOutra').addEventListener('click',function(){ir(14)});
+}
+
+/* ---------- sequência ---------- */
+var PASSOS=[
+  p0,p1,p2,pAq(0),pAq(1),pAq(2),
+  pEscolha('abertura','Escolhe como começa o teu texto.',function(){return abert().map(function(a,i){return {v:i,h:esc(a.join(' ')),fala:a.join(' ')}})}),
+  pEscolha('altura','Escolhe a altura do teu colega.',function(){return altOps().map(function(o){return {v:o.v,h:'É '+esc(G('um menino','uma menina'))+' <b>'+esc(o.rot)+'</b>',fala:'É '+G('um menino','uma menina')+' '+o.rot}})}),
+  pEscolha('cabelo','Escolhe o cabelo.',function(){return CABELO.map(function(c){return {v:c,h:'cabelo <b>'+esc(c)+'</b>',fala:'cabelo '+c}})}),
+  pEscolha('olhos','Escolhe os olhos.',function(){return OLHOS.map(function(c){return {v:c,h:'olhos <b>'+esc(c)+'</b>',fala:'olhos '+c}})}),
+  pMulti('dentro','Como é por dentro?\nEscolhe duas palavras.',function(){return DENTRO.map(function(d,i){var f=d[estado.g==='f'?1:0];return {v:i,h:'<b>'+esc(f)+'</b>',fala:f}})},2),
+  pMulti('comps','Escolhe duas comparações.',function(){return COMPS.map(function(c,i){return {v:i,h:esc(c.pre)+'<span class="comp">'+esc(c.c)+'</span>'+esc(c.pos)+'<span class="tipo">'+esc(c.tipo)+'</span>',fala:c.pre+c.c+'.'}})},2),
+  pEscolha('acao','O que gosta de fazer no recreio?',function(){return ACOES.map(function(a){return {v:a,h:esc(a),fala:'No recreio, adora '+a+'.'}})}),
+  pEscolha('fecho','Escolhe como acaba o teu texto.',function(){return FECHOS.map(function(f,i){return {v:i,h:esc(f.join(' ')),fala:f.join(' ')}})}),
+  p14,p15,p16
+];
+function ir(n){
+  parar();guarda();
+  if(n<0)n=0;if(n>=PASSOS.length)n=PASSOS.length-1;
+  passo=n;
+  $('prog').textContent='Passo '+(n+1)+' de '+PASSOS.length;
+  $('barraP').style.width=Math.round(((n+1)/PASSOS.length)*100)+'%';
+  PASSOS[n]();
+  window.scrollTo(0,0);
+  var ins=ecra.querySelector('.instr [data-fala]');
+  if(ins&&n>0)setTimeout(function(){if(passo===n)falar(ins.getAttribute('data-fala'))},250);
+}
+
+/* ---------- barra de ferramentas ---------- */
+var tam=26;
+function aplicaTam(){document.documentElement.style.fontSize=tam+'px'}
+$('bMenos').addEventListener('click',function(){if(tam>20){tam-=2;aplicaTam()}});
+$('bMais').addEventListener('click',function(){if(tam<38){tam+=2;aplicaTam()}});
+$('bSom').addEventListener('click',function(){
+  somLigado=!somLigado;this.setAttribute('aria-pressed',somLigado);this.textContent='Som: '+(somLigado?'sim':'não');if(!somLigado)parar();
+});
+$('bCores').addEventListener('click',function(){
+  var s=this.getAttribute('aria-pressed')==='true';this.setAttribute('aria-pressed',!s);this.textContent='Cores: '+(s?'não':'sim');
+  document.body.classList.toggle('sem-cores',s);
+});
+$('bMenu').addEventListener('click',function(){ir(0)});
+$('bPausa').addEventListener('click',function(){parar();$('pausa').classList.add('ver')});
+$('bContinuar').addEventListener('click',function(){$('pausa').classList.remove('ver')});
+
+ir(0);
+})();
+</script>
+</body>
+</html>

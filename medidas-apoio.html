@@ -226,7 +226,31 @@ textarea.livre{width:100%;font:inherit;font-size:.95rem;border:3px solid var(--l
 #metroA .sv{width:100%;height:100%;display:block}
 #metroA .aviso{background:#ede0f5;border-radius:12px;padding:.3rem .7rem;margin-bottom:.4rem;font-size:.74rem;line-height:1.45}
 #metroA .hach .sel{background:rgba(123,31,162,.35)}
-#metroA .hach .tr{display:none}</style></head><body>
+#metroA .hach .tr{display:none}
+/* tema natal (só aspeto) */
+body,body.tema-pt,body.tema-mat{--ac:#b3262b;--ac2:#fbe7e4;--fundo:#fdf8ee;--linha:#e3d3b4;
+background-color:var(--fundo);
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cg fill='%23ffffff' stroke='%23d6e4ef' stroke-width='1'%3E%3Ccircle cx='20' cy='25' r='4'/%3E%3Ccircle cx='95' cy='12' r='3'/%3E%3Ccircle cx='60' cy='70' r='5'/%3E%3Ccircle cx='120' cy='95' r='4'/%3E%3Ccircle cx='28' cy='118' r='3'/%3E%3Ccircle cx='85' cy='128' r='3'/%3E%3C/g%3E%3C/svg%3E");background-attachment:fixed}
+header{border-bottom:0;background:var(--fundo)}
+header::after{content:"";display:block;height:9px;margin-top:.3rem;border-radius:5px;background:repeating-linear-gradient(135deg,#b3262b 0 12px,#fff 12px 24px,#1f6b3a 24px 36px,#fff 36px 48px)}
+h1::before{content:"\1F384  "}
+h1::after{content:"  \2744\FE0F"}
+.ferr #bMenu{background:#1f6b3a;border-color:#1f6b3a}
+.trilho .fio,body.tema-mat .trilho .fio{background:repeating-linear-gradient(90deg,#f1d9d6 0 2px,#fff 2px 10%);border:1px solid #e3c4c0;height:.7rem}
+.trilho .fio span{background:linear-gradient(90deg,#b3262b,#1f6b3a)}
+.trilho .meta{font-size:0}
+.trilho .meta::after{content:"\1F381";font-size:1.1rem}
+details,.res{border-color:#c9d9c4}
+summary::before{content:"\1F514  ";font-size:.7em}
+.cartao{border-color:#e3d3b4}
+.cartao:hover{border-color:#1f6b3a}
+.btn.forte{background:#b3262b;border-color:#b3262b}
+.btn{color:#b3262b;border-color:#b3262b}
+.btn.disc{color:#4a4a4a;border-color:var(--linha)}
+.instr{border-left:6px solid #1f6b3a}
+.pausa{background:rgba(253,248,238,.97)}
+.pausa p::before{content:"\26C4  "}
+</style></head><body>
 <div class="caixa">
 <header><div class="topo"><h1>TPC de Matemática · Medidas de comprimento</h1><div class="ferr"><button id="bMenos" aria-label="Letra mais pequena">A−</button><button id="bMais" aria-label="Letra maior">A+</button><button id="bSom" aria-pressed="true">Som: sim</button><button id="bMenu">Menu</button><button id="bPausa">Pausa</button></div></div>
 <div class="trilho"><div class="fio"><span id="barraP"></span></div><span class="meta">🏁</span></div><div class="prog" id="prog"></div></header>

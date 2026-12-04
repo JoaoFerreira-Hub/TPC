@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subtração com material multibásico</title>
+<style>
+:root{
+  --bg:#fbfaf6; --ink:#1d2433; --muted:#5b6475; --line:#d9d5c8; --card:#ffffff;
+  --plate:#3f8fd8; --plate-d:#2b6cb0; --bar:#f0ad2e; --bar-d:#b9791a; --unit:#e2553a; --unit-d:#a63a25;
+  --cube:#8e5bc9; --cube-d:#5e3a91; --long:#2fa37a; --long-d:#1c6e50;
+  --new:#12805c; --accent:#1f3a5f; --ok:#12805c; --warn:#b3261e;
+  --u:clamp(9px,1.05vw,14px);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Calibri,Arial,sans-serif;font-size:18px;line-height:1.35}
+header{padding:12px 20px 4px}
+h1{margin:0;font-size:26px;color:var(--accent)}
+.sub{color:var(--muted);font-size:15px}
+.bar-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 20px 10px;border-bottom:1px solid var(--line)}
+.bar-top label{font-weight:600}
+input[type=number]{width:112px;font-size:26px;padding:4px 8px;border:2px solid var(--line);border-radius:8px;text-align:center}
+select{font-size:17px;padding:8px;border:2px solid var(--line);border-radius:8px;background:#fff}
+button{font:inherit;font-weight:600;padding:10px 16px;border-radius:10px;border:2px solid var(--accent);background:#fff;color:var(--accent);cursor:pointer;min-height:46px}
+button:hover{background:#eef3fa}
+button.primary{background:var(--accent);color:#fff}
+button.primary:hover{background:#2a4d7c}
+button.tool{border-color:var(--line);color:var(--ink)}
+button.tool.on{border-color:var(--accent);background:var(--accent);color:#fff}
+.sep{width:1px;height:34px;background:var(--line);margin:0 4px}
+main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:18px;padding:14px 20px}
+@media (max-width:900px){main{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+
+/* quadro */
+.board{display:grid;gap:0 12px;align-items:stretch}
+.board.n3{--u:clamp(9px,1.05vw,14px)}
+.board.n4{--u:clamp(6px,.5vw,10px)}
+.board.n5{--u:clamp(5px,.38vw,8px)}
+.board .hd{font-weight:700;font-size:19px;text-align:center;padding:2px 0 6px;color:var(--accent);line-height:1.15}
+.board .hd small{display:block;font-size:13px;color:var(--muted);font-weight:600}
+.board .rl{display:flex;flex-direction:column;justify-content:center;font-weight:700;font-size:17px;color:var(--muted);padding-right:6px;text-align:right}
+.board .rl b{font-size:30px;color:var(--ink);line-height:1}
+.col{border:2px dashed var(--line);border-radius:12px;padding:8px;min-height:250px;display:flex;flex-direction:column}
+.col.focus{border-color:var(--accent);background:#f3f7fc}
+.col.drop{border-color:var(--new);background:#e9f6f0}
+.count{font-size:14px;color:var(--muted);min-height:20px;margin-bottom:6px;line-height:1.2}
+.count b{color:var(--ink)}
+.blocks{display:flex;flex-wrap:wrap;gap:calc(var(--u)*.6);align-content:flex-start;flex:1}
+.cell{padding:8px;display:flex;flex-wrap:wrap;gap:calc(var(--u)*.6);align-content:flex-start;min-height:70px}
+.cell.fix{background:#f1efe7;border-radius:10px}
+.cell.res{background:#e7f5ee;border-radius:10px;border:2px solid transparent}
+.cell.res.done{border-color:var(--ok)}
+.trace{grid-column:1 / -1;height:6px;background:var(--ink);border-radius:3px;margin:10px 0}
+
+/* peças nativas */
+.blk{position:relative;border-radius:3px;transition:transform .12s,opacity .2s;cursor:pointer}
+.blk:hover{transform:scale(1.04)}
+.blk.fix{cursor:default}.blk.fix:hover{transform:none}
+.blk.draggable{touch-action:none;cursor:grab}
+.blk.drag-src{opacity:.25}
+.blk.unit{width:var(--u);height:var(--u);background:var(--unit);border:1.5px solid var(--unit-d);box-sizing:content-box}
+.blk.rod{width:var(--u);height:calc(var(--u)*10);background:repeating-linear-gradient(0deg,transparent 0 calc(var(--u) - 1px),rgba(255,255,255,.6) calc(var(--u) - 1px) var(--u)),var(--bar);border:1.5px solid var(--bar-d);box-sizing:content-box}
+.blk.plate{width:calc(var(--u)*10);height:calc(var(--u)*10);background:
+  repeating-linear-gradient(0deg,transparent 0 calc(var(--u) - 1px),rgba(255,255,255,.55) calc(var(--u) - 1px) var(--u)),
+  repeating-linear-gradient(90deg,transparent 0 calc(var(--u) - 1px),rgba(255,255,255,.55) calc(var(--u) - 1px) var(--u)),var(--plate);border:2px solid var(--plate-d);box-sizing:content-box}
+.blk.cube{width:calc(var(--u)*10);height:calc(var(--u)*10);margin:0 calc(var(--u)*.5) calc(var(--u)*.5) 0;background:
+  repeating-linear-gradient(0deg,transparent 0 calc(var(--u) - 1px),rgba(255,255,255,.5) calc(var(--u) - 1px) var(--u)),
+  repeating-linear-gradient(90deg,transparent 0 calc(var(--u) - 1px),rgba(255,255,255,.5) calc(var(--u) - 1px) var(--u)),var(--cube);border:2px solid var(--cube-d);box-sizing:content-box;box-shadow:calc(var(--u)*.5) calc(var(--u)*.5) 0 var(--cube-d)}
+.blk.long{width:calc(var(--u)*3);height:calc(var(--u)*10);background:repeating-linear-gradient(0deg,transparent 0 calc(var(--u) - 1px),rgba(255,255,255,.6) calc(var(--u) - 1px) var(--u)),var(--long);border:2px solid var(--long-d);box-sizing:content-box}
+.blk.out{opacity:.28}
+.blk.out::after,.cs.out::after{content:"";position:absolute;inset:-1px;background:
+  linear-gradient(to top right,transparent calc(50% - 1.5px),var(--warn) calc(50% - 1.5px) calc(50% + 1.5px),transparent calc(50% + 1.5px)),
+  linear-gradient(to bottom right,transparent calc(50% - 1.5px),var(--warn) calc(50% - 1.5px) calc(50% + 1.5px),transparent calc(50% + 1.5px))}
+
+/* contentores: peça que mudou de ordem (mantém a forma, vale 10 da ordem onde está) */
+.cont{display:flex;flex-direction:column;box-sizing:content-box;position:relative;outline:3px solid var(--new);outline-offset:0}
+.cont.t1{width:var(--u);border:1.5px solid var(--bar-d);background:var(--bar)}
+.cont.t2{width:calc(var(--u)*10);border:2px solid var(--plate-d);background:repeating-linear-gradient(90deg,transparent 0 calc(var(--u) - 1px),rgba(255,255,255,.55) calc(var(--u) - 1px) var(--u)),var(--plate)}
+.cont.t3{width:calc(var(--u)*10);border:2px solid var(--cube-d);background:repeating-linear-gradient(90deg,transparent 0 calc(var(--u) - 1px),rgba(255,255,255,.5) calc(var(--u) - 1px) var(--u)),var(--cube);margin:0 calc(var(--u)*.5) calc(var(--u)*.5) 0;box-shadow:calc(var(--u)*.5) calc(var(--u)*.5) 0 var(--cube-d)}
+.cont.t4{width:calc(var(--u)*3);border:2px solid var(--long-d);background:var(--long)}
+.cont .cs{height:var(--u);border-bottom:1px solid rgba(255,255,255,.85);position:relative;cursor:pointer}
+.cont .cs:last-child{border-bottom:0}
+.cont.t2{flex-direction:row}
+.cont.t2 .cs{width:var(--u);height:calc(var(--u)*10);border-bottom:0;border-right:1px solid rgba(255,255,255,.85);box-sizing:border-box}
+.cont.t2 .cs:last-child{border-right:0}
+.cont .cs.draggable{touch-action:none;cursor:grab}
+.cs.out{opacity:.28}
+.fresh{animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.ghost{position:fixed;z-index:50;pointer-events:none;opacity:.9;transform:translate(-50%,-50%);filter:drop-shadow(0 6px 8px rgba(0,0,0,.3))}
+.ghost.cs{border:2px solid var(--ink);background:var(--plate)}
+
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;color:var(--muted);font-size:15px;align-items:center}
+.legend i{display:inline-block;vertical-align:middle;margin-right:5px}
+/* algoritmo */
+.alg{border-collapse:collapse;margin:6px auto 0;font-variant-numeric:tabular-nums}
+.alg td{width:80px;height:74px;text-align:center;vertical-align:bottom;font-size:50px;position:relative;padding:0}
+.alg.n5 td{width:62px;font-size:42px}
+.alg.n4 td{width:72px;font-size:46px}
+.alg th{font-size:15px;color:var(--muted);font-weight:600;padding-bottom:4px}
+.alg .op{width:40px;font-size:40px;color:var(--muted)}
+.alg tr.top td{height:44px;font-size:30px;color:var(--new);font-weight:700}
+.alg tr.sub td{border-bottom:5px solid var(--ink)}
+.alg tr.sub td.op{border-bottom:0}
+.alg td.cur{background:#eef3fa}
+.alg s{color:var(--warn);text-decoration-thickness:4px;opacity:.85}
+.alg .res{color:var(--ok);font-weight:700}
+.alg .q{color:#b9b4a5}
+.msg{margin-top:12px;padding:12px 14px;border-radius:10px;background:#eef3fa;border-left:6px solid var(--accent);min-height:70px;font-size:20px}
+.msg.ok{background:#e7f5ee;border-color:var(--ok)}
+.msg.bad{background:#fdecea;border-color:var(--warn)}
+.hide{display:none!important}
+.foot{padding:4px 20px 18px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Subtração com material multibásico</h1>
+  <div class="sub">Até às dezenas de milhar · as colunas aparecem conforme o aditivo · só se deslocam as peças do aditivo (em cima) · o subtrativo (em baixo) mostra quantas retirar</div>
+</header>
+
+<div class="bar-top">
+  <label for="m">Aditivo</label><input id="m" type="number" min="1" max="99999" value="342">
+  <label for="s">Subtrativo</label><input id="s" type="number" min="0" max="99999" value="186">
+  <button class="primary" id="usar">Usar</button>
+  <select id="ex" aria-label="Exemplos">
+    <option value="">Exemplos…</option>
+    <option value="587,243">587 − 243 (sem desagrupar)</option>
+    <option value="342,128">342 − 128 (unidades)</option>
+    <option value="472,281">472 − 281 (dezenas)</option>
+    <option value="342,186">342 − 186 (unidades e dezenas)</option>
+    <option value="405,168">405 − 168 (zero nas dezenas)</option>
+    <option value="52,27">52 − 27 (duas ordens)</option>
+    <option value="4205,1768">4 205 − 1 768 (unidades de milhar)</option>
+    <option value="3000,1457">3 000 − 1 457 (zeros seguidos)</option>
+    <option value="30042,18579">30 042 − 18 579 (dezenas de milhar)</option>
+    <option value="10000,4355">10 000 − 4 355 (zeros seguidos)</option>
+  </select>
+  <button id="novo">Novo (com desagrupamento)</button>
+  <span class="sep"></span>
+  <button id="passo">Próximo passo</button>
+  <button id="resolver">Resolver</button>
+  <button id="anular">Anular</button>
+  <button id="reiniciar">Recomeçar</button>
+  <span class="sep"></span>
+  <button class="tool on" id="tAj">Ajuda</button>
+  <button class="tool on" id="tAlg">Algoritmo</button>
+</div>
+
+<main>
+  <section class="panel" aria-label="Material">
+    <div id="cols"></div>
+    <div class="legend">
+      <span><i class="blk unit" style="width:10px;height:10px"></i>unidade = 1</span>
+      <span><i class="blk rod" style="width:6px;height:22px"></i>barra = 10</span>
+      <span><i class="blk plate" style="width:20px;height:20px"></i>placa = 100</span>
+      <span><i class="blk cube" style="width:18px;height:18px"></i>cubo = 1 000</span>
+      <span><i class="blk long" style="width:9px;height:22px"></i>barra de cubos = 10 000</span>
+      <span><i style="width:14px;height:14px;outline:3px solid #12805c;display:inline-block"></i>contorno verde = peça que mudou de ordem</span>
+    </div>
+  </section>
+  <section class="panel" id="algPanel" aria-label="Algoritmo">
+    <table class="alg" id="alg"></table>
+    <div class="msg" id="msg"></div>
+  </section>
+</main>
+<div class="foot">Em cima ficam as peças do aditivo: toca num bloco para o retirar (toca outra vez para o repor). Para emprestar, arrasta uma peça para a coluna à sua direita: a peça mantém-se e passa a valer 10 da ordem seguinte (cada fiada, quadrado ou cubo que a compõe vale 1 dessa ordem e também se arrasta, para a ordem seguinte). Funciona sem ligação à internet.</div>
+
+<script>
+(function(){
+const FULL=["Dezenas de milhar","Unidades de milhar","Centenas","Dezenas","Unidades"];
+const FULLW=["10 000","1 000","100","10","1"];
+const FULLS=["DM","UM","C","D","U"];
+const CL=["unit","rod","plate","cube","long"];
+const PN=["unidade","barra","placa","cubo","barra de cubos"], PNP=["unidades","barras","placas","cubos","barras de cubos"];
+let S, ajuda=true, mostrarAlg=true, timer=null, custom=null, drag=null;
+const $=id=>document.getElementById(id);
+const F=n=>Array.from({length:n},()=>false);
+const names=i=>FULL[5-S.N+i], expo=i=>S.N-1-i;
+
+function digs(n,N){ return String(n).padStart(N,"0").split("").map(Number); }
+function init(m,s){
+  const N=Math.max(3,String(m).length);
+  S={N,M:m,Sv:s,m:digs(m,N),s:digs(s,N),hist:[],cols:[]};
+  for(let i=0;i<N;i++) S.cols.push({nat:F(S.m[i]).map(()=>({r:false})),cont:[]});
+  custom=null; document.getElementById("m").value=m; document.getElementById("s").value=s; render();
+}
+function clone(){return JSON.stringify(S.cols);}
+function clearF(){ S.cols.forEach(c=>c.cont.forEach(x=>x.f=false)); }
+function snap(){ S.hist.push(clone()); clearF(); }
+function undo(){ if(!S.hist.length) return; S.cols=JSON.parse(S.hist.pop()); clearF(); render(); }
+
+const avail=i=>S.cols[i].nat.length+S.cols[i].cont.reduce((a,c)=>a+c.cells.length,0);
+const removed=i=>S.cols[i].nat.filter(x=>x.r).length+S.cols[i].cont.reduce((a,c)=>a+c.cells.filter(x=>x.r).length,0);
+const left=i=>avail(i)-removed(i);
+function firstOpen(){ for(let i=S.N-1;i>=0;i--) if(removed(i)<S.s[i]) return i; return -1; }
+const newCont=()=>({cells:F(10).map(()=>({r:false})),f:true});
+
+function moveNat(i,k){
+  if(i>=S.N-1) return false;
+  if(S.cols[i].nat[k].r){ say("Essa peça já foi retirada.","bad"); return false; }
+  snap(); S.cols[i].nat.splice(k,1); S.cols[i+1].cont.push(newCont()); render(); return true;
+}
+function moveCell(i,j,q){
+  if(i>=S.N-1) return false;
+  const c=S.cols[i].cont[j];
+  if(c.cells[q].r){ say("Essa peça já foi retirada.","bad"); return false; }
+  snap(); c.cells.splice(q,1); if(!c.cells.length) S.cols[i].cont.splice(j,1);
+  S.cols[i+1].cont.push(newCont()); render(); return true;
+}
+function toggle(i,kind,k,q){
+  const need=S.s[i];
+  const item = kind==="nat" ? S.cols[i].nat[k] : S.cols[i].cont[k].cells[q];
+  if(!item.r && removed(i)>=need){ say("Nesta coluna só se retiram <b>"+need+"</b> (as "+names(i).toLowerCase()+" do subtrativo).","bad"); return false; }
+  snap(); item.r=!item.r; render(); return true;
+}
+function movable(i){ // existe peça por retirar que possa ser deslocada?
+  if(i>=S.N-1) return false;
+  return S.cols[i].nat.some(x=>!x.r)||S.cols[i].cont.some(c=>c.cells.some(x=>!x.r));
+}
+function moveAny(i){
+  const nk=S.cols[i].nat.map((x,k)=>x.r?-1:k).filter(k=>k>=0).pop();
+  if(nk!==undefined) return moveNat(i,nk);
+  for(let j=S.cols[i].cont.length-1;j>=0;j--){
+    const q=S.cols[i].cont[j].cells.map((x,t)=>x.r?-1:t).filter(t=>t>=0).pop();
+    if(q!==undefined) return moveCell(i,j,q);
+  }
+  return false;
+}
+function borrowInto(i){ // um passo para que a coluna i receba uma peça
+  const l=i-1; if(l<0) return false;
+  if(movable(l)) return moveAny(l);
+  return borrowInto(l);
+}
+
+// desenho
+const el=(tag,cls,html)=>{const d=document.createElement(tag); if(cls) d.className=cls; if(html!==undefined) d.innerHTML=html; return d;};
+function render(){
+  const root=$("cols"); root.className="board n"+S.N; root.innerHTML="";
+  root.style.gridTemplateColumns="96px repeat("+S.N+",minmax(0,1fr))";
+  const open=firstOpen();
+  root.appendChild(el("div"));
+  for(let i=0;i<S.N;i++) root.appendChild(el("div","hd",names(i)+"<small>"+FULLW[5-S.N+i]+"</small>"));
+  root.appendChild(el("div","rl","Aditivo<b>"+S.M.toLocaleString("pt-PT")+"</b>"));
+  for(let i=0;i<S.N;i++){
+    const e=expo(i);
+    const c=el("div","col"+(i===open?" focus":"")); c.dataset.i=i;
+    c.innerHTML='<div class="count">Retirar <b>'+S.s[i]+'</b> · retiradas <b>'+removed(i)+'</b> · ficam <b>'+left(i)+'</b></div>';
+    const w=el("div","blocks");
+    S.cols[i].nat.forEach((x,k)=>{
+      const b=el("div","blk "+CL[e]+(x.r?" out":(i<S.N-1?" draggable":"")));
+      b.setAttribute("role","button"); b.setAttribute("aria-label",PN[e]);
+      wire(b,i,"nat",k); w.appendChild(b);
+    });
+    S.cols[i].cont.forEach((ct,j)=>{
+      const b=el("div","cont t"+(e+1)+(ct.f?" fresh":""));
+      ct.cells.forEach((x,q)=>{ const sg=el("div","cs"+(x.r?" out":(i<S.N-1?" draggable":""))); wire(sg,i,"cell",j,q); b.appendChild(sg); });
+      w.appendChild(b);
+    });
+    c.appendChild(w); root.appendChild(c);
+  }
+  root.appendChild(el("div","rl","<span>−</span>Subtrativo<b>"+S.Sv.toLocaleString("pt-PT")+"</b>"));
+  for(let i=0;i<S.N;i++){ const c=el("div","cell fix"); for(let q=0;q<S.s[i];q++) c.appendChild(el("div","blk fix "+CL[expo(i)]+(q<removed(i)?" out":""))); root.appendChild(c); }
+  root.appendChild(el("div","trace"));
+  const dn=S.cols.map((_,i)=>removed(i)===S.s[i] && avail(i)>=S.s[i]);
+  const all=dn.every(x=>x);
+  root.appendChild(el("div","rl","<span>=</span>Diferença"+(all?"<b>"+(S.M-S.Sv).toLocaleString("pt-PT")+"</b>":"")));
+  for(let i=0;i<S.N;i++){
+    const c=el("div","cell res"+(dn[i]?" done":""));
+    if(dn[i]) for(let q=0;q<left(i);q++) c.appendChild(el("div","blk fix "+CL[expo(i)]));
+    root.appendChild(c);
+  }
+  // algoritmo escrito
+  const t=$("alg"); t.className="alg n"+S.N;
+  let hd="<tr><th></th>", top="<tr class='top'><td class='op'></td>", mi="<tr><td class='op'></td>", si="<tr class='sub'><td class='op'>−</td>", re="<tr><td class='op'>=</td>";
+  for(let i=0;i<S.N;i++){
+    hd+="<th>"+FULLS[5-S.N+i]+"</th>";
+    const p=Math.pow(10,S.N-1-i);
+    const leadM=S.M<p, leadS=S.Sv<p;
+    const orig=S.m[i], cur=avail(i), changed=cur!==orig;
+    top+="<td>"+(changed?cur:"")+"</td>";
+    mi+="<td"+(i===open?" class='cur'":"")+">"+(leadM?"":(changed?"<s>"+orig+"</s>":orig))+"</td>";
+    si+="<td>"+(leadS?"":S.s[i])+"</td>";
+    const done=dn[i], rv=left(i);
+    const hideRes=(i<S.N-1 && done && rv===0 && (S.M-S.Sv)<p);
+    re+="<td>"+(done?(hideRes?"":"<span class='res'>"+rv+"</span>"):"<span class='q'>?</span>")+"</td>";
+  }
+  t.innerHTML=hd+"</tr>"+top+"</tr>"+mi+"</tr>"+si+"</tr>"+re+"</tr>";
+  $("algPanel").classList.toggle("hide",!mostrarAlg);
+  $("tAlg").classList.toggle("on",mostrarAlg);
+  $("tAj").classList.toggle("on",ajuda);
+  updateMsg();
+}
+
+// clique = retirar · arrastar = emprestar à coluna da direita
+function wire(el,i,kind,k,q){
+  el.addEventListener("pointerdown",e=>{
+    if(e.button!==undefined && e.button>0) return;
+    stop();
+    drag={el,i,kind,k,q,x0:e.clientX,y0:e.clientY,moving:false,ghost:null,can:el.classList.contains("draggable")};
+    try{el.setPointerCapture(e.pointerId);}catch(_){}
+  });
+  el.addEventListener("pointermove",e=>{
+    if(!drag||drag.el!==el) return;
+    const dx=e.clientX-drag.x0, dy=e.clientY-drag.y0;
+    if(!drag.moving && drag.can && Math.hypot(dx,dy)>8){
+      drag.moving=true;
+      const g=el.cloneNode(true); g.classList.add("ghost"); g.classList.remove("draggable");
+      g.style.width=el.offsetWidth+"px"; g.style.height=el.offsetHeight+"px";
+      if(kind==="cell"){ const ex=expo(i); g.classList.add("cs"); g.style.background=["var(--unit)","var(--bar)","var(--plate)","var(--cube)","var(--long)"][ex]; }
+      document.body.appendChild(g); drag.ghost=g; el.classList.add("drag-src");
+      const nx=document.querySelector('.col[data-i="'+(i+1)+'"]'); if(nx) nx.classList.add("drop");
+    }
+    if(drag.moving){ drag.ghost.style.left=e.clientX+"px"; drag.ghost.style.top=e.clientY+"px"; }
+  });
+  const end=e=>{
+    if(!drag||drag.el!==el) return;
+    const d=drag; drag=null;
+    document.querySelectorAll(".col.drop").forEach(c=>c.classList.remove("drop"));
+    if(d.ghost) d.ghost.remove();
+    el.classList.remove("drag-src");
+    if(e.type==="pointercancel") return;
+    if(!d.moving){ if(d.kind==="nat") toggle(d.i,"nat",d.k); else toggle(d.i,"cell",d.k,d.q); return; }
+    const under=document.elementFromPoint(e.clientX,e.clientY);
+    const col=under&&under.closest&&under.closest(".col");
+    if(!col) return;
+    const ti=parseInt(col.dataset.i,10);
+    if(ti===d.i) return;
+    if(ti!==d.i+1){ say("A peça passa para a coluna à sua direita: <b>"+names(d.i+1).toLowerCase()+"</b>.","bad"); return; }
+    stop();
+    if(d.kind==="nat") moveNat(d.i,d.k); else moveCell(d.i,d.k,d.q);
+  };
+  el.addEventListener("pointerup",end);
+  el.addEventListener("pointercancel",end);
+}
+
+function say(t,cls){ custom={t,cls}; showMsg(t,cls); setTimeout(()=>{custom=null;updateMsg();},2600); }
+function showMsg(t,cls){ const m=$("msg"); m.className="msg"+(cls?" "+cls:""); m.innerHTML=t; }
+function updateMsg(){
+  if(custom) return;
+  const open=firstOpen();
+  if(open===-1){
+    const val=S.cols.reduce((a,_,i)=>a+left(i)*Math.pow(10,expo(i)),0);
+    const certo=(val===S.M-S.Sv);
+    showMsg("<b>"+S.M.toLocaleString("pt-PT")+" − "+S.Sv.toLocaleString("pt-PT")+" = "+val.toLocaleString("pt-PT")+"</b> (diferença)"+(certo?" ✔":" — confere: devia dar "+(S.M-S.Sv)),certo?"ok":"bad"); return;
+  }
+  if(!ajuda){ showMsg("Continua a subtração.",""); return; }
+  const i=open, e=expo(i), need=S.s[i]-removed(i);
+  if(left(i)<need){
+    if(i===0){ showMsg("Não há peças suficientes: confirma se o aditivo é maior que o subtrativo.","bad"); return; }
+    let j=i-1; while(j>=0 && !movable(j)) j--;
+    if(j===i-1) showMsg("Nas <b>"+names(i).toLowerCase()+"</b> há "+avail(i)+" e é preciso retirar "+S.s[i]+". Não dá. <b>Arrasta uma peça</b> da coluna das "+names(i-1).toLowerCase()+" para esta.","");
+    else if(j>=0) showMsg("Nas "+names(i).toLowerCase()+" não dá, e as "+names(i-1).toLowerCase()+" estão a zero. Começa nas <b>"+names(j).toLowerCase()+"</b>: arrasta uma peça para a coluna à direita e continua até chegares a esta.","");
+    else showMsg("Não há peças suficientes: confirma se o aditivo é maior que o subtrativo.","bad");
+  } else showMsg("Retira <b>"+need+"</b> ("+names(i).toLowerCase()+"). Toca nos blocos.","");
+}
+
+// passos automáticos
+function passo(){
+  const i=firstOpen(); if(i===-1) return false;
+  if(left(i)<S.s[i]-removed(i)) return borrowInto(i);
+  const nk=S.cols[i].nat.findIndex(x=>!x.r);
+  if(nk>=0) return toggle(i,"nat",nk);
+  for(let j=0;j<S.cols[i].cont.length;j++){ const q=S.cols[i].cont[j].cells.findIndex(x=>!x.r); if(q>=0) return toggle(i,"cell",j,q); }
+  return false;
+}
+function stop(){ if(timer){clearInterval(timer);timer=null;$("resolver").textContent="Resolver";} }
+function resolver(){
+  if(timer){stop();return;}
+  $("resolver").textContent="⏸ Parar";
+  timer=setInterval(()=>{ if(!passo()){ stop(); } },600);
+}
+function usar(){
+  stop();
+  const m=parseInt($("m").value,10), s=parseInt($("s").value,10);
+  if(isNaN(m)||isNaN(s)||m<1||m>99999||s<0||s>99999){ init(342,186); say("Escolhe números entre 0 e 99 999.","bad"); return; }
+  if(s>m){ say("O subtrativo tem de ser menor ou igual ao aditivo.","bad"); return; }
+  init(m,s);
+}
+function aleatorio(){
+  stop();
+  const N=Math.max(3,Math.min(5,(parseInt($("m").value,10)||342).toString().length));
+  const lo=Math.pow(10,N-1), hi=Math.pow(10,N)-1;
+  for(let t=0;t<2000;t++){
+    const m=lo+Math.floor(Math.random()*(hi-lo+1)), s=Math.floor(Math.random()*m);
+    const a=digs(m,N), b=digs(s,N);
+    let emp=false; for(let i=1;i<N;i++) if(b[i]>a[i]) emp=true;
+    if(emp && s>=lo/10 ){ $("m").value=m;$("s").value=s; init(m,s); return; }
+  }
+}
+$("usar").onclick=usar;
+$("novo").onclick=aleatorio;
+$("ex").onchange=function(){ if(!this.value) return; const [m,s]=this.value.split(",").map(Number); $("m").value=m;$("s").value=s; usar(); this.value=""; };
+$("tAj").onclick=()=>{ajuda=!ajuda;render();};
+$("tAlg").onclick=()=>{mostrarAlg=!mostrarAlg;render();};
+$("passo").onclick=()=>{stop();passo();};
+$("resolver").onclick=resolver;
+$("anular").onclick=()=>{stop();undo();};
+$("reiniciar").onclick=()=>{stop();init(S.M,S.Sv);};
+$("m").addEventListener("keydown",e=>{if(e.key==="Enter")usar();});
+$("s").addEventListener("keydown",e=>{if(e.key==="Enter")usar();});
+window.__t={init,S:()=>S,passo,avail,removed,left,result:()=>S.cols.reduce((a,_,i)=>a+left(i)*Math.pow(10,expo(i)),0),neg:()=>S.cols.some((_,i)=>left(i)<0)};
+init(342,186);
+})();
+</script>
+</body>
+</html>

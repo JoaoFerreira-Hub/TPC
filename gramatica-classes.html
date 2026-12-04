@@ -1,0 +1,582 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>TPC de Gramática</title>
+<style>
+/* Layout: frase grande no topo (palavras a classificar sublinhadas, arrastáveis);
+   por baixo, uma caixa por classe de palavras. Pensado para o quadro SMART (toque) e para ecrã normal. */
+:root{
+  --bg:#fbfaf6; --surface:#ffffff; --ink:#1d2433; --muted:#5b6475; --line:#d9d5c8;
+  --accent:#b64b27; --accent-ink:#ffffff;
+  --c-nc:#1f6fb5; --c-np:#7a3fb0; --c-adj:#2e7d32; --c-da:#a85f00; --c-ia:#00838f; --c-v:#b3261e; --c-pp:#a8326e;
+  --ok:#2e7d32; --warn:#b3261e;
+  --font:"Segoe UI",Calibri,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14181f; --surface:#1d232d; --ink:#eceff4; --muted:#a3adbd; --line:#3a4352;
+    --accent:#e98a68; --accent-ink:#1a1008;
+    --c-nc:#7fb6ee; --c-np:#c39bf0; --c-adj:#7fd18a; --c-da:#f0b45a; --c-ia:#5fd0dc; --c-v:#f28b82; --c-pp:#f08ac0;
+    --ok:#7fd18a; --warn:#f28b82;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14181f; --surface:#1d232d; --ink:#eceff4; --muted:#a3adbd; --line:#3a4352;
+  --accent:#e98a68; --accent-ink:#1a1008;
+  --c-nc:#7fb6ee; --c-np:#c39bf0; --c-adj:#7fd18a; --c-da:#f0b45a; --c-ia:#5fd0dc; --c-v:#f28b82; --c-pp:#f08ac0;
+  --ok:#7fd18a; --warn:#f28b82;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:18px;line-height:1.35}
+.page{max-width:1500px;margin:0 auto;padding:16px}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:1.7rem;line-height:1.1;color:var(--accent);text-wrap:balance}
+.sub{margin:4px 0 0;color:var(--muted);font-size:1rem}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sep{width:1px;height:34px;background:var(--line)}
+.btn,select{font:inherit;font-weight:600;min-height:48px;padding:8px 16px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.tog[aria-pressed="true"]{border-color:var(--c-pp);box-shadow:inset 0 0 0 2px var(--c-pp)}
+select{padding-right:8px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+main{display:grid;gap:20px;padding-top:18px}
+.hint{margin:0 0 6px;color:var(--muted);font-size:1rem}
+.sentence{display:flex;flex-wrap:wrap;gap:.35em .55em;font-size:clamp(2rem,4.4vw,3.6rem);line-height:1.5;padding:18px 20px;background:var(--surface);border:1px solid var(--line);border-radius:18px;min-height:2.6em;align-items:center}
+.tk{display:inline-flex;align-items:baseline;white-space:nowrap}
+.w{font:inherit;color:inherit;padding:0 .22em;margin:0;border:0;background:none;border-radius:.3em}
+.w.mark{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;border-bottom:.1em solid var(--accent);background:color-mix(in srgb,var(--accent) 13%,var(--surface));border-radius:.3em .3em .1em .1em}
+.w.mark.sel{outline:.08em solid var(--accent);outline-offset:.04em}
+.w.mark.lifted{opacity:.3}
+.w.done{border-bottom:.1em solid var(--cls);background:color-mix(in srgb,var(--cls) 16%,var(--surface));border-radius:.3em .3em .1em .1em}
+.w.wrong{animation:shake .4s}
+.ghost{position:fixed;z-index:60;transform:translate(-50%,-60%);pointer-events:none;font-family:var(--font);font-size:clamp(2rem,4.4vw,3.6rem);line-height:1.2;padding:.1em .35em;background:var(--surface);color:var(--ink);border:.07em solid var(--accent);border-radius:.3em;box-shadow:0 10px 24px rgba(0,0,0,.28)}
+.status{margin:10px 2px 0;min-height:1.6em;font-weight:600;color:var(--muted)}
+.status.bad{color:var(--warn)}
+.status.good{color:var(--ok)}
+
+.boxes{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr))}
+.box{--cls:var(--accent);min-width:0;min-height:150px;background:color-mix(in srgb,var(--cls) 7%,var(--surface));border:2px solid color-mix(in srgb,var(--cls) 45%,var(--line));border-top:7px solid var(--cls);border-radius:14px;padding:10px 12px 14px;transition:background .12s}
+.box h2{margin:0 0 8px;font-size:1.15rem;line-height:1.2;color:var(--cls)}
+.box.hover{background:color-mix(in srgb,var(--cls) 22%,var(--surface));outline:4px dashed var(--cls);outline-offset:2px}
+.boxes.armed .box{cursor:pointer;border-color:var(--cls)}
+.box.wrongbox{animation:shake .4s}
+.items{display:flex;flex-direction:column;gap:8px}
+.tag{display:flex;flex-direction:column;gap:2px;padding:6px 12px;border-radius:10px;background:var(--surface);border:2px solid var(--cls);font-size:1.5rem;font-weight:600;line-height:1.2}
+.vinf{font-size:.95rem;font-weight:500;color:var(--muted)}
+.vinf button{font:inherit;font-weight:700;min-width:2.4em;min-height:36px;padding:0 10px;border-radius:8px;border:2px solid var(--cls);background:var(--surface);color:var(--cls);cursor:pointer}
+.vinf b{color:var(--ink);font-size:1.15rem}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@media (prefers-reduced-motion:reduce){.w.wrong,.box.wrongbox{animation:none;outline:3px solid var(--warn)}}
+@media (max-width:600px){.sep{display:none}.controls{width:100%}.btn,select{flex:1 1 auto}}
+
+.hint b{color:var(--ink)}
+.w.mark{cursor:pointer;touch-action:auto}
+.w.mark.drag{cursor:grab;touch-action:none}
+.w.mark:disabled{cursor:default}
+.w.now{outline:.08em solid var(--accent);outline-offset:.05em;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{background:color-mix(in srgb,var(--accent) 32%,var(--surface))}}
+.nb{font-size:.36em;font-weight:700;color:var(--accent);align-self:flex-start;margin-left:.15em;font-family:var(--font)}
+.modeui:empty{display:none}
+.modeui{margin-top:12px}
+.banner{font-size:clamp(1.4rem,2.8vw,2.1rem);padding:14px 20px;border-radius:14px;background:var(--surface);border:2px solid var(--cls,var(--line))}
+.banner b{color:var(--cls)}
+.banner .cnt{color:var(--muted);font-size:.8em;margin-left:.3em}
+.vf{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;padding:16px 20px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.stmt{margin:0;flex:1 1 320px;font-size:clamp(1.5rem,3vw,2.3rem);line-height:1.3}
+.stmt .lbl{color:var(--cls)}
+.stmt.wrong{animation:shake .4s}
+.vfbtns{display:flex;flex-wrap:wrap;gap:12px}
+.vfbtns .btn{font-size:1.4rem;min-height:62px;min-width:8.5em}
+.btn.v{border-color:var(--ok)}
+.btn.f{border-color:var(--warn)}
+.tblwrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px 12px}
+.tbl{border-collapse:collapse;width:100%}
+.tbl td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl .n{width:2.2em;color:var(--accent);font-weight:700;font-size:1.3rem}
+.tbl .wd{font-size:1.6rem;font-weight:600}
+.tbl select{font-size:1.2rem;min-width:12em;min-height:48px}
+.tbl select.ok{border-color:var(--ok)}
+.tbl select.bad{border-color:var(--warn)}
+.mk{margin-left:.5em;font-size:1.4rem;font-weight:700}
+.mk.ok{color:var(--ok)}
+.mk.bad{color:var(--warn)}
+.tblbar{margin-top:10px}
+.box.picked{outline:4px solid var(--cls);outline-offset:2px}
+.boxes.palette .box{cursor:pointer}
+.pop{position:fixed;z-index:70;display:flex;flex-wrap:wrap;gap:8px;max-width:min(94vw,560px);padding:10px;background:var(--surface);border:2px solid var(--line);border-radius:14px;box-shadow:0 12px 28px rgba(0,0,0,.3)}
+.pop .pt{width:100%;font-weight:700;color:var(--muted)}
+.pbtn{font:inherit;font-weight:600;min-height:50px;padding:6px 14px;border-radius:10px;border:2px solid var(--cls);background:color-mix(in srgb,var(--cls) 14%,var(--surface));color:var(--ink);cursor:pointer}
+@media (prefers-reduced-motion:reduce){.w.now{animation:none}.stmt.wrong{animation:none;outline:3px solid var(--warn)}}
+.pais{margin:14px 0 0;background:var(--surface);border:2px solid var(--accent);border-radius:14px;padding:4px 18px}
+.pais summary{cursor:pointer;font-weight:700;font-size:1.15rem;padding:12px 0;color:var(--accent);min-height:48px}
+.pais h3{margin:14px 0 4px;font-size:1.05rem}
+.pais p,.pais li{margin:4px 0;font-size:1rem;color:var(--ink)}
+.pais ul,.pais ol{margin:4px 0 12px;padding-left:22px}
+.pais dt{font-weight:700;margin-top:6px}.pais dd{margin:0 0 4px 0;color:var(--muted)}
+@media (max-width:700px){
+  body{font-size:16px}.page{padding:10px}
+  h1{font-size:1.35rem}
+  .sentence{font-size:1.7rem;padding:10px 12px;gap:.2em .4em}
+  .boxes{grid-template-columns:1fr 1fr;gap:8px}
+  .box{min-height:84px;padding:6px 8px 8px;border-top-width:5px}
+  .box h2{font-size:.9rem;margin-bottom:4px}
+  .tag{font-size:1.05rem;padding:3px 8px}
+  .vinf{font-size:.8rem}
+  .ghost{font-size:1.6rem}
+  .btn,select{min-height:44px;padding:6px 12px}
+}
+
+/* Correção de 13-10-2026: em telemóvel a página ficava mais larga do que o ecrã
+   (lista de frases e campo da tabela) e o scroll automático do arrastar não disparava. */
+main{grid-template-columns:minmax(0,1fr)}
+.controls select{min-width:0;max-width:100%}
+@media (max-width:700px){
+  #pick{flex:1 1 100%;width:100%}
+  .tbl select{min-width:9em}
+  .tbl .wd{font-size:1.3rem}
+}
+.result{margin:14px 0 0;background:var(--surface);border:2px solid var(--ok);border-radius:14px;padding:12px 18px}
+.result h2{margin:0 0 6px;font-size:1.15rem;color:var(--ok)}
+.result p{margin:6px 0;font-size:1.05rem}
+.result .tot{font-size:1.5rem}
+.result ul{margin:6px 0;padding-left:20px;color:var(--muted)}
+.result .nota{color:var(--muted);font-size:.95rem}
+.result .btn{margin-top:6px}
+/* Tabela em telemóvel: o nome da classe aparecia cortado («Determinante artigo…»), o que esconde a diferença entre definido e indefinido. */
+@media (max-width:700px){
+  .tbl,.tbl tbody{display:block}
+  .tbl tr{display:grid;grid-template-columns:2.2em 1fr;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
+  .tbl tr:last-child{border-bottom:0}
+  .tbl td{border:0;padding:4px 6px}
+  .tbl td:nth-child(3){grid-column:1 / -1;display:flex;align-items:center;gap:8px}
+  .tbl select{flex:1 1 auto;width:100%;min-width:0;font-size:.95rem}
+}
+</style>
+
+<div class="page">
+  <header class="top">
+    <div>
+      <h1>TPC de Gramática</h1>
+      <p class="sub" id="counter"></p>
+    </div>
+    <div class="controls">
+      <button class="btn" id="prev" type="button">← Anterior</button>
+      <select id="pick" aria-label="Escolher frase"></select>
+      <select id="mode" aria-label="Tipo de atividade" hidden></select>
+      <button class="btn primary" id="next" type="button">Seguinte →</button>
+      <button class="btn" id="restart" type="button">Recomeçar</button>
+    </div>
+  </header>
+  <details class="pais" id="pais" open>
+    <summary>Instruções para os pais e encarregados de educação</summary>
+    <h3>O que é</h3>
+    <p>Cinco frases curtas para o seu educando classificar palavras (gramática), como fazemos na sala todos os dias. Demora cerca de 10 a 15 minutos. Pode ser feito num telemóvel, tablet ou computador, sem instalar nada e sem criar conta.</p>
+    <h3>Como funciona</h3>
+    <ol>
+      <li>A frase aparece no topo. As palavras <b>sublinhadas</b> são as que a criança tem de classificar; as restantes não.</li>
+      <li>Cada frase tem uma atividade diferente. A indicação aparece por cima da frase (em «Atividade»).</li>
+      <li>Se acertar, a palavra fica colorida e aparece na caixa da sua classe. Se errar, a palavra treme e aparece «Tenta outra vez». Pode tentar as vezes que forem precisas.</li>
+      <li>Quando a frase estiver completa, use <b>Seguinte →</b>. Na última frase aparece «TPC concluído» e o resultado: em quantas palavras acertou à primeira. É só para a família ver; não é enviado a ninguém.</li>
+      <li>Em qualquer momento pode usar <b>Recomeçar</b> para repetir a frase.</li>
+    </ol>
+    <h3>Como ajudar (sem dar a resposta)</h3>
+    <ul>
+      <li>Deixe a criança ler a frase em voz alta e decidir sozinha.</li>
+      <li>Se ficar bloqueada, pergunte: «Esta palavra diz como é alguém ou alguma coisa? Diz o que alguém faz? Dá nome a uma pessoa, um animal ou uma coisa?»</li>
+      <li>Nos verbos, a caixa mostra «forma verbal do verbo…»: toque no <b>?</b> depois de acertar para ver o infinitivo (por exemplo, «comeu» é forma do verbo «comer»).</li>
+      <li>Não é preciso corrigir nem registar nada: o professor corrige na sala. Se houver dificuldades, basta dizer-lhe quais.</li>
+    </ul>
+    <h3>As classes de palavras (lembrete)</h3>
+    <dl>
+      <dt>Nome comum</dt><dd>dá nome a pessoas, animais ou coisas em geral: menino, girafa, livro.</dd>
+      <dt>Nome próprio</dt><dd>nome de uma pessoa, lugar ou animal em particular, com letra maiúscula: Marta, Bisa.</dd>
+      <dt>Adjetivo</dt><dd>diz como é o nome: pequeno, simpática, novos.</dd>
+      <dt>Determinante artigo definido</dt><dd>o, a, os, as (algo já conhecido).</dd>
+      <dt>Determinante artigo indefinido</dt><dd>um, uma, uns, umas (algo ainda não conhecido).</dd>
+      <dt>Verbo</dt><dd>diz o que se faz ou acontece: encontrou, guardou.</dd>
+      <dt>Pronome pessoal</dt><dd>substitui o nome de quem fala ou de quem se fala: eu, tu, ele, ela, nós, eles, elas.</dd>
+    </dl>
+  </details>
+  <main>
+    <section>
+      <p class="hint" id="hint"></p>
+      <div class="sentence" id="sentence"></div>
+      <p class="status" id="status" role="status"></p>
+      <div class="modeui" id="modeui"></div>
+      <div class="result" id="result" hidden aria-live="polite"></div>
+    </section>
+    <section class="boxes" id="boxes" aria-label="Classes de palavras"></section>
+  </main>
+  <div class="pop" id="pop" hidden role="menu"></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var CLS={nc:'Nome comum',np:'Nome próprio',adj:'Adjetivo',da:'Determinante artigo definido',ia:'Determinante artigo indefinido',v:'Verbo',pp:'Pronome pessoal'};
+var PLUR={nc:'nomes comuns',np:'nomes próprios',adj:'adjetivos',da:'determinantes artigos definidos',ia:'determinantes artigos indefinidos',v:'verbos',pp:'pronomes pessoais'};
+var ORDER=['nc','np','adj','da','ia','v','pp'];
+/* Confusões frequentes, usadas nas afirmações falsas do modo «Verdadeiro ou falso». */
+var CONF={nc:['np','adj'],np:['nc'],adj:['nc','v'],da:['ia'],ia:['da'],v:['nc','adj'],pp:['nc','da']};
+var MODES_ALL=[
+ {id:'drag',name:'Arrastar',how:'Arrasta cada palavra sublinhada para a caixa da sua classe (no telemóvel, leva o dedo ao fundo do ecrã e a página desce). Se preferires: toca na palavra e depois toca na caixa.'},
+ {id:'menu',name:'Escolher',how:'Toca numa palavra sublinhada e escolhe a sua classe na lista.'},
+ {id:'paint',name:'Pintar',how:'Escolhe uma cor (uma classe) nas caixas e toca nas palavras que lhe pertencem.'},
+ {id:'hunt',name:'Caça',how:'Toca em todas as palavras da classe que a página pede.'},
+ {id:'vf',name:'Verdadeiro ou falso',how:'Lê a afirmação sobre a palavra destacada e decide se é verdadeira ou falsa.'},
+ {id:'table',name:'Tabela',how:'Escolhe a classe de cada palavra numerada e carrega em Verificar, como no caderno.'}
+];
+/* Formato: palavra|classe[:infinitivo]  (sem barra = palavra não classificada). Pontuação junta ao fim. */
+var MODES=['drag','menu','hunt','vf','table'].map(function(id){return MODES_ALL.filter(function(m){return m.id===id})[0]});
+var BANK=[
+['TPC','O|da elefante|nc pequeno|adj encontrou|v:encontrar uma|ia girafa|nc simpática|adj no jardim.'],
+['TPC','Ela|pp guardou|v:guardar os|da livros|nc novos|adj dentro da mochila|nc azul.'],
+['TPC','Nós|pp visitámos|v:visitar a|da Bisa|np no sábado e comemos|v:comer um|ia bolo|nc delicioso|adj.'],
+['TPC','Eles|pp subiram|v:subir a uma|ia árvore|nc muito alta|adj e viram|v:ver o|da mar|nc.'],
+['TPC','A|da Marta|np e eu|pp pintámos|v:pintar um|ia mural|nc colorido|adj para a escola.']
+];
+var RX_M=/^(.+?)\|([a-z]+)(?::([^.,;:!?]+))?([.,;:!?]*)$/;
+var RX_P=/^(.+?)([.,;:!?]*)$/;
+var TAGS=BANK.map(function(b){return b[0]});
+var SENT=BANK.map(function(b){
+  return b[1].split(' ').map(function(tok){
+    var m=RX_M.exec(tok);
+    if(m) return {w:m[1],code:m[2],inf:m[3]||null,p:m[4]||''};
+    m=RX_P.exec(tok);
+    return {w:m[1],code:null,inf:null,p:m[2]||''};
+  });
+});
+
+var $=function(id){return document.getElementById(id)};
+function mk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
+var sentEl=$('sentence'),boxesEl=$('boxes'),statusEl=$('status'),counterEl=$('counter'),pickEl=$('pick'),modeSel=$('mode'),hintEl=$('hint'),uiEl=$('modeui'),pop=$('pop');
+var cur=0,st,sel=null,msg=null,note=null,pronOn,savedMode='auto';
+
+function load(k){try{return window.localStorage.getItem(k)}catch(e){return null}}
+function save(k,v){try{window.localStorage.setItem(k,v)}catch(e){}}
+/* Resultado de cada frase na 1.ª vez que é concluída. Fica só neste aparelho; a chave muda se o conteúdo do TPC mudar. */
+var RK='tpc.res.'+(function(){var s=JSON.stringify(BANK),h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h})();
+var RES={};try{var rr=JSON.parse(load(RK)||'{}');if(rr&&typeof rr==='object')RES=rr}catch(e){}
+function saveRes(){save(RK,JSON.stringify(RES))}
+
+/* Pronomes pessoais: ligados por defeito a partir de 13-10-2026; o botão sobrepõe. */
+var sp=load('tpc.pron');
+pronOn=true;
+var i0=parseInt(load('tpc.i'),10);
+if(i0>=0&&i0<SENT.length)cur=i0;
+var sm=load('tpc.mode');
+savedMode='auto';
+
+function mode(){return savedMode==='auto'?MODES[cur%MODES.length].id:savedMode}
+function modeInfo(){var id=mode();return MODES.filter(function(m){return m.id===id})[0]}
+function enabled(c){return c!=='pp'||pronOn}
+function active(t){return !!t.code&&enabled(t.code)}
+function activeKs(){var r=[];SENT[cur].forEach(function(t,k){if(active(t))r.push(k)});return r}
+function remaining(){return activeKs().filter(function(k){return !st.placed[k]}).length}
+function reset(){st={placed:{},inf:{},claim:{},tbl:{},bad:{},err:{},pal:null};sel=null;msg=null;note=null;closePop()}
+
+/* ---------- frase ---------- */
+function renderSentence(){
+  var m=mode(),ks=activeKs(),vfk=(m==='vf')?vfCurrent():-1;
+  sentEl.textContent='';
+  SENT[cur].forEach(function(t,k){
+    var tk=mk('span','tk'),el;
+    if(active(t)){
+      el=mk('button');el.type='button';el.dataset.k=k;
+      if(st.placed[k]){el.className='w done';el.style.setProperty('--cls','var(--c-'+t.code+')');el.disabled=true;el.title=CLS[t.code]}
+      else{
+        el.className='w mark'+(m==='drag'?' drag':'')+(sel===k?' sel':'')+(k===vfk?' now':'');
+        if(m==='drag')bindDrag(el,k);
+        else if(m==='menu')el.addEventListener('click',function(){openPop(k,el)});
+        else if(m==='paint')el.addEventListener('click',function(){paintTap(k)});
+        else if(m==='hunt')el.addEventListener('click',function(){huntTap(k)});
+        else el.disabled=true;
+      }
+      el.textContent=t.w;tk.appendChild(el);
+      if(m==='table'){tk.appendChild(mk('sup','nb',String(ks.indexOf(k)+1)))}
+    }else{el=mk('span','w',t.w);tk.appendChild(el)}
+    if(t.p)tk.appendChild(document.createTextNode(t.p));
+    sentEl.appendChild(tk);
+  });
+}
+
+/* ---------- caixas (alvos, paleta ou resultados) ---------- */
+function renderBoxes(){
+  var m=mode();
+  boxesEl.textContent='';
+  boxesEl.classList.toggle('armed',m==='drag'&&sel!==null);
+  boxesEl.classList.toggle('palette',m==='paint');
+  ORDER.forEach(function(c){
+    if(!enabled(c))return;
+    var b=mk('div','box'+(m==='paint'&&st.pal===c?' picked':''));b.dataset.cls=c;b.style.setProperty('--cls','var(--c-'+c+')');
+    b.appendChild(mk('h2','',CLS[c]));
+    var list=mk('div','items');
+    SENT[cur].forEach(function(t,k){
+      if(!st.placed[k]||t.code!==c)return;
+      var tag=mk('div','tag');tag.appendChild(mk('span','',t.w));
+      if(c==='v'&&t.inf){
+        var v=mk('span','vinf','forma verbal do verbo ');
+        if(st.inf[k])v.appendChild(mk('b','',t.inf));
+        else{var btn=mk('button','','?');btn.type='button';btn.setAttribute('aria-label','Mostrar o infinitivo');
+          btn.addEventListener('click',function(ev){ev.stopPropagation();st.inf[k]=true;renderBoxes()});v.appendChild(btn)}
+        tag.appendChild(v);
+      }
+      list.appendChild(tag);
+    });
+    b.appendChild(list);
+    b.addEventListener('click',function(){
+      if(m==='drag'&&sel!==null)attempt(sel,c);
+      else if(m==='paint'){st.pal=c;msg=null;note=null;renderBoxes();renderStatus()}
+    });
+    boxesEl.appendChild(b);
+  });
+}
+
+/* ---------- interface própria de cada atividade ---------- */
+function renderModeUI(){
+  var m=mode();uiEl.textContent='';
+  if(m==='hunt'){
+    var tg=huntTarget();
+    if(tg){
+      var left=SENT[cur].filter(function(t,k){return active(t)&&t.code===tg&&!st.placed[k]}).length;
+      var bn=mk('div','banner');bn.style.setProperty('--cls','var(--c-'+tg+')');
+      bn.appendChild(document.createTextNode('Toca em todos os '));
+      bn.appendChild(mk('b','',PLUR[tg]));
+      bn.appendChild(document.createTextNode(' da frase. '));
+      bn.appendChild(mk('span','cnt',left===1?'Falta 1.':'Faltam '+left+'.'));
+      uiEl.appendChild(bn);
+    }
+  }else if(m==='vf'){
+    var k=vfCurrent();
+    if(k>=0){
+      var cl=claimFor(k),t=SENT[cur][k];
+      var card=mk('div','vf');
+      var p=mk('p','stmt');p.id='stmt';
+      p.appendChild(document.createTextNode('«'));p.appendChild(mk('b','',t.w));p.appendChild(document.createTextNode('» é '));
+      var lb=mk('b','lbl',CLS[cl.c].toLowerCase());lb.style.setProperty('--cls','var(--c-'+cl.c+')');p.appendChild(lb);
+      p.appendChild(document.createTextNode('.'));
+      card.appendChild(p);
+      var bt=mk('div','vfbtns');
+      var yes=mk('button','btn v','Verdadeiro'),no=mk('button','btn f','Falso');
+      yes.type='button';no.type='button';
+      yes.addEventListener('click',function(){vfAnswer(true)});no.addEventListener('click',function(){vfAnswer(false)});
+      bt.appendChild(yes);bt.appendChild(no);card.appendChild(bt);uiEl.appendChild(card);
+    }
+  }else if(m==='table'){
+    var wrap=mk('div','tblwrap'),tb=mk('table','tbl'),ks=activeKs();
+    ks.forEach(function(k,i){
+      var t=SENT[cur][k],tr=mk('tr');
+      tr.appendChild(mk('td','n',String(i+1)));tr.appendChild(mk('td','wd',t.w));
+      var td=mk('td'),s=mk('select');s.id='sel'+k;s.setAttribute('aria-label','Classe de '+t.w);
+      var o0=mk('option','','Classe…');o0.value='';s.appendChild(o0);
+      ORDER.forEach(function(c){if(!enabled(c))return;var o=mk('option','',CLS[c]);o.value=c;s.appendChild(o)});
+      if(st.placed[k]){s.value=t.code;s.disabled=true;s.className='ok'}
+      else{s.value=st.tbl[k]||'';if(st.bad[k])s.className='bad';
+        s.addEventListener('change',function(){st.tbl[k]=s.value;delete st.bad[k];s.className=''})}
+      td.appendChild(s);
+      if(st.placed[k])td.appendChild(mk('span','mk ok','✓'));else if(st.bad[k])td.appendChild(mk('span','mk bad','✗'));
+      tr.appendChild(td);tb.appendChild(tr);
+    });
+    wrap.appendChild(tb);
+    var vb=mk('button','btn primary','Verificar');vb.type='button';vb.id='verify';vb.addEventListener('click',verify);
+    var row=mk('div','tblbar');row.appendChild(vb);
+    uiEl.appendChild(wrap);uiEl.appendChild(row);
+  }
+}
+
+function recordRes(){
+  if(RES[cur])return;
+  var ks=activeKs();
+  RES[cur]={n:ks.length,ok:ks.filter(function(k){return !st.err[k]}).length};saveRes();
+}
+function renderResult(){
+  var box=$('result');box.textContent='';
+  if(!(cur===SENT.length-1&&remaining()===0)){box.hidden=true;return}
+  var tot=0,ok=0,missing=[],ul=mk('ul');
+  SENT.forEach(function(s,i){
+    var r=RES[i];if(!r){missing.push(i+1);return}
+    tot+=r.n;ok+=r.ok;ul.appendChild(mk('li','','Frase '+(i+1)+' ('+MODES[i%MODES.length].name+'): '+r.ok+' de '+r.n));
+  });
+  box.appendChild(mk('h2','','Resultado para a família'));
+  var p=mk('p','tot');p.appendChild(document.createTextNode('Acertou à primeira em '));p.appendChild(mk('b','',ok+' de '+tot));p.appendChild(document.createTextNode(' palavras.'));
+  box.appendChild(p);box.appendChild(ul);
+  if(missing.length)box.appendChild(mk('p','',(missing.length===1?'Frase por fazer: ':'Frases por fazer: ')+missing.join(', ')+'.'));
+  box.appendChild(mk('p','nota','«À primeira» quer dizer sem nenhuma tentativa errada nessa palavra. Conta a 1.ª vez que cada frase foi feita. Este resultado fica só neste ecrã e não é enviado a ninguém.'));
+  var b=mk('button','btn','Fazer tudo outra vez');b.type='button';
+  b.addEventListener('click',function(){RES={};saveRes();go(0)});
+  box.appendChild(b);box.hidden=false;
+}
+function renderStatus(){
+  var r=remaining(),m=mode();
+  statusEl.className='status';
+  if(msg){statusEl.textContent=msg;statusEl.classList.add('bad')}
+  else if(r===0){recordRes();statusEl.textContent=(cur===SENT.length-1)?'TPC concluído! Muito bem. Mostra ao professor.':'Frase completa. Passa à seguinte.';statusEl.classList.add('good')}
+  else{
+    var base=r===1?'Falta 1 palavra.':'Faltam '+r+' palavras.';
+    if(m==='paint'&&!st.pal)base='Escolhe uma cor (uma classe) e depois toca nas palavras.';
+    statusEl.textContent=(note?note+' ':'')+base;
+    if(note)statusEl.classList.add('good');
+  }
+}
+function render(){
+  var mi=modeInfo();
+  counterEl.textContent='Frase '+(cur+1)+' de '+SENT.length;
+  pickEl.value=String(cur);modeSel.value=savedMode;
+  
+  hintEl.textContent='';hintEl.appendChild(mk('b','','Atividade: '+mi.name+'. '));hintEl.appendChild(document.createTextNode(mi.how));
+  renderSentence();renderModeUI();renderBoxes();renderStatus();renderResult();
+}
+
+/* ---------- lógica comum ---------- */
+function flash(sel1,el2){
+  var a=sentEl.querySelector(sel1);if(a)a.classList.add('wrong');
+  if(el2)el2.classList.add('wrongbox');
+}
+function attempt(k,c){
+  var t=SENT[cur][k];
+  if(t.code===c){st.placed[k]=true;sel=null;msg=null;note=null;closePop();render()}
+  else{
+    st.err[k]=true;msg='«'+t.w+'» não é '+CLS[c].toLowerCase()+'. Tenta outra vez.';sel=null;note=null;closePop();render();
+    flash('[data-k="'+k+'"]',boxesEl.querySelector('[data-cls="'+c+'"]'));
+  }
+}
+function paintTap(k){
+  if(!st.pal){msg='Escolhe primeiro uma cor (uma classe) nas caixas.';note=null;renderStatus();return}
+  attempt(k,st.pal);
+}
+function huntTarget(){
+  for(var i=0;i<ORDER.length;i++){
+    var c=ORDER[i];if(!enabled(c))continue;
+    if(SENT[cur].some(function(t,k){return active(t)&&t.code===c&&!st.placed[k]}))return c;
+  }
+  return null;
+}
+function huntTap(k){
+  var tg=huntTarget();if(!tg)return;var t=SENT[cur][k];
+  if(t.code===tg){st.placed[k]=true;msg=null;note=null;render()}
+  else{st.err[k]=true;msg='«'+t.w+'» não é '+CLS[tg].toLowerCase()+'. Tenta outra vez.';note=null;render();flash('[data-k="'+k+'"]')}
+}
+function vfCurrent(){var ks=activeKs();for(var i=0;i<ks.length;i++){if(!st.placed[ks[i]])return ks[i]}return -1}
+function claimFor(k){
+  if(!st.claim[k]){
+    var t=SENT[cur][k],isTrue=((cur+k)%2===0),opts=(CONF[t.code]||[]).filter(enabled);
+    if(!opts.length)isTrue=true;
+    st.claim[k]={t:isTrue,c:isTrue?t.code:opts[(cur+k)%opts.length]};
+  }
+  return st.claim[k];
+}
+function vfAnswer(ans){
+  var k=vfCurrent();if(k<0)return;var cl=claimFor(k),t=SENT[cur][k];
+  if(ans===cl.t){
+    st.placed[k]=true;msg=null;
+    note=cl.t?'Certo.':'Falso: «'+t.w+'» é '+CLS[t.code].toLowerCase()+'.';
+    render();
+  }else{
+    st.err[k]=true;msg='Não é bem assim. Pensa outra vez.';note=null;render();
+    var s=$('stmt');if(s)s.classList.add('wrong');
+  }
+}
+function verify(){
+  var wrong=0;
+  activeKs().forEach(function(k){
+    if(st.placed[k])return;
+    var v=st.tbl[k];
+    if(v&&v===SENT[cur][k].code){st.placed[k]=true;delete st.bad[k]}
+    else{st.bad[k]=true;st.err[k]=true;wrong++}
+  });
+  msg=wrong?(wrong===1?'1 palavra por corrigir (assinalada com ✗).':wrong+' palavras por corrigir (assinaladas com ✗).'):null;
+  note=null;render();
+}
+
+/* ---------- menu de classes (modo Escolher) ---------- */
+function closePop(){if(pop){pop.hidden=true;pop.textContent=''}}
+function openPop(k,el){
+  var t=SENT[cur][k];pop.textContent='';
+  pop.appendChild(mk('div','pt','Classe de «'+t.w+'»'));
+  ORDER.forEach(function(c){
+    if(!enabled(c))return;
+    var b=mk('button','pbtn',CLS[c]);b.type='button';b.style.setProperty('--cls','var(--c-'+c+')');
+    b.addEventListener('click',function(){attempt(k,c)});pop.appendChild(b);
+  });
+  pop.style.left='0px';pop.style.top='0px';pop.hidden=false;
+  var r=el.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;
+  var x=Math.min(Math.max(8,r.left),Math.max(8,window.innerWidth-w-8));
+  var y=r.bottom+8;if(y+h>window.innerHeight-8)y=Math.max(8,r.top-h-8);
+  pop.style.left=x+'px';pop.style.top=y+'px';
+}
+document.addEventListener('pointerdown',function(e){
+  if(!pop.hidden&&!pop.contains(e.target)&&!(e.target.closest&&e.target.closest('.w.mark')))closePop();
+});
+window.addEventListener('resize',closePop);
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closePop()});
+
+/* ---------- arrastar (modo Arrastar) ---------- */
+function select(k){
+  sel=(sel===k)?null:k;msg=null;note=null;
+  Array.prototype.forEach.call(sentEl.querySelectorAll('.w.mark'),function(e){e.classList.toggle('sel',sel!==null&&Number(e.dataset.k)===sel)});
+  boxesEl.classList.toggle('armed',sel!==null);renderStatus();
+}
+function boxAt(x,y){var e=document.elementFromPoint(x,y);return e&&e.closest?e.closest('.box'):null}
+function clearHover(){Array.prototype.forEach.call(boxesEl.querySelectorAll('.box.hover'),function(b){b.classList.remove('hover')})}
+var scrollY=null,scrollRaf=0;
+function autoScroll(){
+  if(scrollY===null){scrollRaf=0;return}
+  var h=window.innerHeight,edge=Math.min(110,h*0.18);
+  if(scrollY>h-edge)window.scrollBy(0,Math.ceil((scrollY-(h-edge))/6)+3);
+  else if(scrollY<edge)window.scrollBy(0,-(Math.ceil((edge-scrollY)/6)+3));
+  scrollRaf=window.requestAnimationFrame(autoScroll);
+}
+function bindDrag(el,k){
+  el.addEventListener('pointerdown',function(e){
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    var sx=e.clientX,sy=e.clientY,dragging=false,ghost=null;
+    try{el.setPointerCapture(e.pointerId)}catch(_){}
+    function move(ev){
+      if(!dragging&&Math.hypot(ev.clientX-sx,ev.clientY-sy)>8){
+        dragging=true;ghost=mk('div','ghost',SENT[cur][k].w);
+        document.body.appendChild(ghost);el.classList.add('lifted');
+      }
+      if(dragging){
+        ghost.style.left=ev.clientX+'px';ghost.style.top=ev.clientY+'px';scrollY=ev.clientY;if(!scrollRaf)scrollRaf=window.requestAnimationFrame(autoScroll);
+        clearHover();var b=boxAt(ev.clientX,ev.clientY);if(b)b.classList.add('hover');
+      }
+    }
+    function end(ev,commit){
+      scrollY=null;el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',cancel);
+      try{el.releasePointerCapture(e.pointerId)}catch(_){}
+      if(dragging){
+        var b=commit?boxAt(ev.clientX,ev.clientY):null;
+        if(ghost)ghost.remove();el.classList.remove('lifted');clearHover();
+        if(b)attempt(k,b.dataset.cls);
+      }else if(commit)select(k);
+    }
+    function up(ev){end(ev,true)}
+    function cancel(ev){end(ev,false)}
+    el.addEventListener('pointermove',move);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',cancel);
+  });
+}
+
+/* ---------- navegação e controlos ---------- */
+function go(n){cur=(n+SENT.length)%SENT.length;save('tpc.i',String(cur));reset();render()}
+$('prev').addEventListener('click',function(){go(cur-1)});
+$('next').addEventListener('click',function(){go(cur+1)});
+$('restart').addEventListener('click',function(){reset();render()});
+
+pickEl.addEventListener('change',function(){go(parseInt(pickEl.value,10))});
+modeSel.addEventListener('change',function(){savedMode=modeSel.value;save('tpc.mode',savedMode);reset();render()});
+document.addEventListener('keydown',function(e){
+  var tg=e.target&&e.target.tagName;if(tg==='SELECT'||tg==='INPUT')return;
+  if(e.key==='ArrowRight')go(cur+1);else if(e.key==='ArrowLeft')go(cur-1);
+});
+SENT.forEach(function(s,k){
+  var o=mk('option','',(k+1)+' · '+'Frase'+' — '+s.map(function(t){return t.w+t.p}).join(' ').slice(0,34));o.value=String(k);pickEl.appendChild(o);
+});
+var oa=mk('option','','auto');oa.value='auto';modeSel.appendChild(oa);
+reset();render();
+})();
+</script>
+
+</body></html>

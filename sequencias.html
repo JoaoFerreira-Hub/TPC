@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TPC de Matemática — Sequências de repetição</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f4f8fd; --card:#ffffff; --ink:#1c2a3a; --muted:#566678; --line:#d3deeb;
+  --blue:#2a6fc0; --blue-soft:#e3eefb; --ok:#23803c; --ok-soft:#e2f4e7; --bad:#c23b32; --bad-soft:#fbe7e5; --gold:#f5c518;
+  --font:"Segoe UI",Calibri,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:18px;line-height:1.4;
+  padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 40px}
+h1{margin:6px 0 2px;font-size:1.55rem;line-height:1.15;color:var(--blue);text-wrap:balance}
+.sub{margin:0 0 12px;color:var(--muted);font-size:1rem}
+details.pais{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:14px;font-size:.95rem}
+details.pais summary{cursor:pointer;font-weight:700;color:var(--blue);font-size:1rem;min-height:32px}
+details.pais p{margin:8px 0}
+details.pais ul{margin:6px 0 6px 18px;padding:0}
+.exemplo{display:flex;align-items:center;gap:2px;flex-wrap:nowrap;margin:6px 0}
+.progress{display:flex;align-items:center;gap:10px;margin:4px 0 12px}
+.bar{flex:1;height:12px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:var(--blue);border-radius:99px;transition:width .3s}
+.pill{font-weight:700;color:var(--muted);font-size:.95rem;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 14px 18px;box-shadow:0 2px 0 rgba(30,60,100,.05)}
+.card h2{margin:0 0 4px;font-size:1.25rem;line-height:1.2}
+.lvl{display:inline-block;background:var(--blue-soft);color:var(--blue);font-weight:700;font-size:.85rem;padding:2px 10px;border-radius:99px;margin-bottom:6px}
+.intro{margin:2px 0 10px;color:var(--ink)}
+.tip{margin:8px 0 12px;padding:8px 12px;background:#fff7dd;border:1px solid #efd98a;border-radius:12px;font-size:.95rem}
+.q{font-size:1.1rem;font-weight:700;margin:12px 0 8px}
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px 4px;margin:8px 0 10px}
+.slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;border-radius:12px;background:transparent;border:2px solid transparent;padding:2px 0;font:inherit;color:inherit}
+.slot .n{font-size:.75rem;color:var(--muted);font-weight:600}
+.slot.empty .fig{width:40px;height:40px;border:2px dashed #9db3cc;border-radius:10px;background:#fff}
+.slot.fill .fig{animation:pop .25s}
+button.slot{cursor:pointer;touch-action:manipulation}
+button.slot:hover{background:var(--blue-soft)}
+.slot.sel{background:var(--blue-soft);border-color:var(--blue)}
+.slot.sel .n{color:var(--blue)}
+.slot.hl{background:var(--ok-soft);border-color:var(--ok)}
+.slot.shake,.chip.shake,.opt.shake{animation:shake .4s}
+.groupbox{display:inline-flex;gap:2px;padding:4px 6px;border:3px solid var(--blue);border-radius:14px;background:#fff}
+.groupbox.dash{border-style:dashed;opacity:.9}
+.grouprow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}
+.glabel{width:100%;font-size:.85rem;font-weight:700;color:var(--blue);margin-bottom:-2px}
+.dots{font-size:1.6rem;color:var(--muted);padding:0 4px}
+.badge{display:inline-block;background:var(--gold);color:#3a2d00;font-weight:800;border-radius:12px;padding:2px 12px;font-size:1.15rem}
+.palette{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.opt,.chip{font:inherit;font-weight:700;min-height:54px;min-width:54px;padding:6px 16px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.opt:hover,.chip:hover{border-color:var(--blue);background:var(--blue-soft)}
+.opt.ok,.chip.ok{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.opt[disabled],.chip[disabled]{cursor:default}
+.opt[disabled]:not(.ok),.chip[disabled]:not(.ok){opacity:.5}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 4px}
+.step{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:#fbfdff}
+.step .t{font-weight:700;margin-bottom:4px}
+.step .res{margin-top:6px;color:var(--ok);font-weight:700}
+.msg{min-height:1.7em;margin:10px 0 0;font-weight:700;color:var(--muted)}
+.msg.good{color:var(--ok)} .msg.bad{color:var(--bad)}
+.nav{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
+.go{font:inherit;font-weight:800;min-height:56px;padding:8px 22px;border-radius:14px;border:0;background:var(--blue);color:#fff;cursor:pointer;touch-action:manipulation}
+.go.alt{background:#fff;color:var(--blue);border:2px solid var(--blue)}
+.go[hidden]{display:none}
+:focus-visible{outline:3px solid #f08a24;outline-offset:2px}
+.end{text-align:center}
+.end .stars{font-size:2.4rem;letter-spacing:6px;margin:6px 0}
+.end .big{font-size:1.5rem;font-weight:800;color:var(--blue);margin:4px 0 8px}
+.mult{margin:8px 0 0;padding:8px 12px;background:var(--ok-soft);border-radius:12px;color:var(--ok);font-weight:700;font-size:.95rem}
+@keyframes pop{from{transform:scale(.4)}to{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){.slot.fill .fig,.slot.shake,.chip.shake,.opt.shake{animation:none}.bar>i{transition:none}}
+@media (max-width:420px){body{font-size:17px}.wrap{padding:10px 10px 36px}.card{padding:14px 10px 16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Sequências de repetição</h1>
+  <p class="sub">TPC de Matemática · 3.º ano · 6 níveis para jogar</p>
+
+  <details class="pais" open>
+    <summary>Instruções para os pais</summary>
+    <p>Esta atividade serve para treinar em casa as <b>sequências de repetição</b>, matéria que a turma já trabalhou na sala de aula. É para o seu educando fazer <b>sozinho(a)</b>, em cerca de 15 minutos. Pode ser feita no telemóvel, no tablet ou no computador.</p>
+    <p><b>Como ajudar sem dar a resposta:</b> se houver dificuldade, faça perguntas em vez de dizer o resultado, por exemplo «Que figuras se repetem sempre pela mesma ordem?» ou «Quantas figuras tem o grupo?». Quando a resposta está errada, a figura abana e pode tentar outra vez.</p>
+    <p><b>O que se treina:</b></p>
+    <ul>
+      <li><b>Grupo de repetição</b>: as figuras que se repetem sempre pela mesma ordem.</li>
+      <li><b>O truque da multiplicação</b>: se o grupo tem 3 figuras, a última figura de cada grupo está nas posições da tabuada do 3 (3, 6, 9, 12…).</li>
+      <li><b>O que sobra</b>: para saber a figura da posição 14, usa-se 3 × 4 = 12 e 14 − 12 = 2 sobram, por isso é a 2.ª figura do grupo.</li>
+    </ul>
+    <div class="exemplo" aria-label="Exemplo de sequência: estrela, triângulo, triângulo, repetidos" id="ex-pais"></div>
+    <p>No fim, a página mostra apenas quantas respostas foram certas à primeira. Nada é enviado a ninguém.</p>
+  </details>
+
+  <div class="progress" aria-hidden="false">
+    <div class="bar"><i id="bar"></i></div>
+    <span class="pill" id="pill">Nível 1 de 6</span>
+  </div>
+
+  <section class="card" id="stage" aria-live="polite"></section>
+</div>
+
+<script>
+"use strict";
+/* ---------- figuras ---------- */
+function starPts(){var p=[];for(var i=0;i<10;i++){var a=-Math.PI/2+i*Math.PI/5,r=i%2===0?21:9;p.push((24+r*Math.cos(a)).toFixed(1)+","+(25+r*Math.sin(a)).toFixed(1));}return p.join(" ");}
+var STAR=starPts();
+var NOMES={T:"triângulo",C:"círculo",Q:"quadrado",S:"estrela",R:"conta vermelha",A:"conta azul",Y:"conta amarela"};
+function fig(k,s){
+  s=s||40; var h='<svg viewBox="0 0 48 48" width="'+s+'" height="'+s+'" role="img" aria-label="'+NOMES[k]+'" class="fig">';
+  if(k==="T")h+='<polygon points="24,6 43,41 5,41" fill="#f28c28" stroke="#9a4d0a" stroke-width="3" stroke-linejoin="round"/>';
+  if(k==="C")h+='<circle cx="24" cy="24" r="19" fill="#3b8fe0" stroke="#1b5aa0" stroke-width="3"/>';
+  if(k==="Q")h+='<rect x="7" y="7" width="34" height="34" rx="4" fill="#3fae5c" stroke="#1f7a3a" stroke-width="3"/>';
+  if(k==="S")h+='<polygon points="'+STAR+'" fill="#f5c518" stroke="#a8830a" stroke-width="2.5" stroke-linejoin="round"/>';
+  if(k==="R")h+='<circle cx="24" cy="24" r="18" fill="#e04848" stroke="#8f1f1f" stroke-width="3"/><circle cx="18" cy="17" r="4" fill="#fff" opacity=".5"/>';
+  if(k==="A")h+='<circle cx="24" cy="24" r="18" fill="#3b8fe0" stroke="#1b5aa0" stroke-width="3"/><circle cx="18" cy="17" r="4" fill="#fff" opacity=".5"/>';
+  if(k==="Y")h+='<circle cx="24" cy="24" r="18" fill="#f5c518" stroke="#a8830a" stroke-width="3"/><circle cx="18" cy="17" r="4" fill="#fff" opacity=".6"/>';
+  return h+'</svg>';
+}
+function $(s,p){return (p||document).querySelector(s)}
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
+function ord(n){return n+".ª"}
+
+/* ---------- níveis ---------- */
+var LEVELS=[
+ {t:"Completa a sequência",intro:"Toca nas figuras de baixo para preencher os quadrados que faltam, pela ordem certa.",kind:"complete",items:[
+   {g:"TC",shown:6,blanks:4},{g:"STT",shown:7,blanks:5},{g:"QCCT",shown:8,blanks:4}]},
+ {t:"Onde acaba o grupo?",intro:"Descobre o grupo de repetição. Toca na última figura do primeiro grupo.",kind:"endgroup",items:[
+   {g:"CQQ",n:11},{g:"STCT",n:13},{g:"TTCQQ",n:14}]},
+ {t:"O truque da multiplicação",intro:"Marca a última figura de cada grupo. Toca nas figuras para as marcar e depois em «Verificar».",
+  tip:"Dica: se o grupo tem 3 figuras, as últimas estão nas posições da tabuada do 3. Se tem 4 figuras, estão nas da tabuada do 4.",kind:"marklast",items:[
+   {g:"STT",n:18},{g:"TCCQ",n:20}]},
+ {t:"Descobre a figura, passo a passo",intro:"Segue os quatro passos para descobrires que figura fica numa posição bem distante.",
+  tip:"Lembra-te: usa a tabuada para chegares perto da posição, sem passares, e vê o que sobra.",kind:"steps",items:[
+   {g:"STT",p:14},{g:"TC",p:21},{g:"CQQ",p:30},{g:"TCCQ",p:43},{g:"CSTTQ",p:37}]},
+ {t:"Verdadeiro ou falso?",intro:"Lê a frase, olha para a sequência e escolhe.",kind:"choice",items:[
+   {g:"CQ",n:8,q:"As posições pares têm sempre um quadrado.",opts:["Verdadeiro","Falso"],ok:"Verdadeiro",ex:"O grupo tem 2 figuras e a última é o quadrado. As posições pares são as da tabuada do 2."},
+   {g:"STT",n:9,q:"A 9.ª figura é a última do grupo.",opts:["Verdadeiro","Falso"],ok:"Verdadeiro",ex:"3 × 3 = 9. O 9 está na tabuada do 3, por isso é a última figura do grupo."},
+   {g:"TCCQ",n:12,q:"A 18.ª figura é a última do grupo.",opts:["Verdadeiro","Falso"],ok:"Falso",ex:"O grupo tem 4 figuras. 4 × 4 = 16 e 4 × 5 = 20. O 18 não está na tabuada do 4."},
+   {g:"TCQ",n:9,q:"Na 31.ª posição está um círculo.",opts:["Verdadeiro","Falso"],ok:"Falso",ex:"3 × 10 = 30 e sobra 1. É a 1.ª figura do grupo, que é um triângulo."}]},
+ {t:"A pulseira da Rita",intro:"A Rita fez uma pulseira com 2 contas vermelhas, 2 azuis e 1 amarela, sempre pela mesma ordem.",kind:"choice",items:[
+   {g:"RRAAY",n:10,q:"Quantas contas tem o grupo de repetição?",opts:["4","5","6"],ok:"5",ex:"2 + 2 + 1 = 5 contas."},
+   {g:"RRAAY",n:10,q:"A pulseira tem 45 contas. Quantos grupos completos tem?",opts:["8","9","10"],ok:"9",ex:"5 × 9 = 45. Cabem 9 grupos completos."},
+   {g:"RRAAY",n:10,q:"De que cor é a 38.ª conta?",opts:["Vermelha","Azul","Amarela"],ok:"Azul",ex:"5 × 7 = 35 e sobram 3. É a 3.ª conta do grupo, que é azul."}]}
+];
+var TOTAL=0;LEVELS.forEach(function(l){TOTAL+=l.items.length});
+
+var L=0,I=0,done=0,first=0,mistake=false,finished=false;
+var stage=$("#stage");
+
+function setProgress(){
+  var pct=Math.round(done/TOTAL*100);
+  $("#bar").style.width=pct+"%";
+  $("#pill").textContent=finished?"Concluído":"Nível "+(L+1)+" de "+LEVELS.length;
+}
+function msg(text,cls){var m=$("#msg");if(!m)return;m.textContent=text;m.className="msg "+(cls||"")}
+function shake(e){e.classList.remove("shake");void e.offsetWidth;e.classList.add("shake")}
+function wrong(e,text){mistake=true;shake(e);msg(text||"Quase! Tenta outra vez.","bad")}
+var PRAISE=["Muito bem!","Certo!","Boa!","Exato!","Isso mesmo!"];
+function praise(){return PRAISE[(done+L)%PRAISE.length]}
+function complete(extra){
+  done++; if(!mistake)first++; setProgress();
+  msg(praise()+(extra?" "+extra:""),"good");
+  var last=(L===LEVELS.length-1&&I===LEVELS[L].items.length-1);
+  var b=$("#next"); b.textContent=last?"Ver resultado":(I===LEVELS[L].items.length-1?"Próximo nível":"Continuar"); b.hidden=false; b.focus({preventScroll:true});
+}
+
+/* ---------- peças comuns ---------- */
+function head(){
+  var lv=LEVELS[L];
+  stage.innerHTML="";
+  stage.appendChild(el("span","lvl","Nível "+(L+1)+" · exercício "+(I+1)+" de "+lv.items.length));
+  stage.appendChild(el("h2",null,lv.t));
+  stage.appendChild(el("p","intro",lv.intro));
+  if(lv.tip)stage.appendChild(el("div","tip",lv.tip));
+}
+function foot(){
+  var m=el("p","msg"); m.id="msg"; stage.appendChild(m);
+  var nav=el("div","nav"); var b=el("button","go","Continuar"); b.id="next"; b.hidden=true; b.type="button";
+  b.onclick=advance; nav.appendChild(b); stage.appendChild(nav);
+}
+function stripEl(g,n,opt){
+  opt=opt||{}; var s=el("div","strip"); s.setAttribute("role","list");
+  for(var i=0;i<n;i++){
+    var b=el(opt.click?"button":"div","slot");
+    if(opt.click)b.type="button";
+    b.setAttribute("role",opt.click?"button":"listitem");
+    b.innerHTML=fig(g[i%g.length],40)+'<span class="n">'+(i+1)+'</span>';
+    s.appendChild(b);
+  }
+  return s;
+}
+function groupRow(g,groups,label){
+  var r=el("div","grouprow"); if(label)r.appendChild(el("div","glabel","grupo de repetição"));
+  for(var k=0;k<groups;k++){var b=el("span","groupbox"+(k?" dash":""));for(var i=0;i<g.length;i++)b.innerHTML+=fig(g[i],40);r.appendChild(b)}
+  r.appendChild(el("span","dots","…")); return r;
+}
+
+/* ---------- tipos de exercício ---------- */
+function runComplete(it){
+  var s=el("div","strip"),slots=[];
+  var total=it.shown+it.blanks;
+  for(var i=0;i<total;i++){
+    var d=el("div","slot"+(i<it.shown?"":" empty"));
+    d.innerHTML=(i<it.shown?fig(it.g[i%it.g.length],40):'<span class="fig"></span>')+'<span class="n">'+(i+1)+'</span>';
+    s.appendChild(d);slots.push(d);
+  }
+  stage.appendChild(s);
+  var next=it.shown;
+  stage.appendChild(el("div","q","Que figura vem a seguir?"));
+  var pal=el("div","palette");
+  ["T","C","Q","S"].forEach(function(k){
+    var b=el("button","opt",fig(k,38)); b.type="button"; b.setAttribute("aria-label",NOMES[k]);
+    b.onclick=function(){
+      if(next>=total)return;
+      if(k===it.g[next%it.g.length]){
+        var d=slots[next]; d.classList.remove("empty"); d.classList.add("fill");
+        d.innerHTML=fig(k,40)+'<span class="n">'+(next+1)+'</span>'; next++;
+        msg("","");
+        if(next===total){pal.querySelectorAll("button").forEach(function(x){x.disabled=true});complete("O grupo de repetição é "+it.g.split("").map(function(c){return NOMES[c]}).join(", ")+".")}
+      }else wrong(b,"Não é essa. Olha outra vez para o grupo que se repete.");
+    };
+    pal.appendChild(b);
+  });
+  stage.appendChild(pal);
+}
+function runEndGroup(it){
+  stage.appendChild(el("div","q","Toca na última figura do primeiro grupo."));
+  var s=stripEl(it.g,it.n,{click:true}); stage.appendChild(s);
+  var btns=s.children,locked=false;
+  Array.prototype.forEach.call(btns,function(b,i){
+    b.onclick=function(){
+      if(locked)return;
+      if(i+1===it.g.length){
+        locked=true;
+        for(var k=0;k<it.g.length;k++)btns[k].classList.add("hl");
+        complete("O grupo tem "+it.g.length+" figuras.");
+      }else if(i+1<it.g.length)wrong(b,"Ainda não: o grupo continua.");
+      else wrong(b,"Já passaste: o grupo começa a repetir-se mais cedo.");
+    };
+  });
+}
+function runMarkLast(it){
+  var N=it.g.length; stage.appendChild(el("div","q","Marca a última figura de cada grupo ("+N+" figuras por grupo)."));
+  var s=stripEl(it.g,it.n,{click:true}); stage.appendChild(s);
+  var sel={};
+  Array.prototype.forEach.call(s.children,function(b,i){
+    b.setAttribute("aria-pressed","false");
+    b.onclick=function(){ if(b.dataset.lock)return; sel[i+1]=!sel[i+1]; b.classList.toggle("sel",!!sel[i+1]); b.setAttribute("aria-pressed",sel[i+1]?"true":"false"); };
+  });
+  var nav=el("div","nav"); var v=el("button","go","Verificar"); v.type="button"; nav.appendChild(v); stage.appendChild(nav);
+  v.onclick=function(){
+    var extra=0,missing=0,i;
+    for(i=1;i<=it.n;i++){var should=(i%N===0);if(sel[i]&&!should)extra++;if(!sel[i]&&should)missing++;}
+    if(extra||missing){
+      mistake=true;shake(v);
+      msg(extra?"Há figuras marcadas que não são a última do grupo.":"Ainda faltam algumas figuras por marcar.","bad");
+    }else{
+      Array.prototype.forEach.call(s.children,function(b){b.dataset.lock="1";b.disabled=true});
+      v.hidden=true;
+      var parts=[];for(i=1;i*N<=it.n;i++)parts.push(N+" × "+i+" = "+(N*i));
+      stage.insertBefore(el("div","mult","É a tabuada do "+N+": "+parts.join(" · ")),$("#msg"));
+      complete();
+    }
+  };
+}
+function chipsStep(parent,title,opts,ok,onOk,kind){
+  var st=el("div","step"); st.appendChild(el("div","t",title)); var c=el("div","chips"); st.appendChild(c); parent.appendChild(st);
+  var solved=false;
+  opts.forEach(function(o){
+    var b=el("button","chip", kind==="fig"?fig(o,38):String(o)); b.type="button";
+    if(kind==="fig")b.setAttribute("aria-label",NOMES[o]);
+    b.onclick=function(){
+      if(solved)return;
+      if(String(o)===String(ok)){solved=true;b.classList.add("ok");c.querySelectorAll("button").forEach(function(x){x.disabled=true});onOk(st)}
+      else wrong(b, "Não é esse. Pensa outra vez.");
+    };
+    c.appendChild(b);
+  });
+}
+function runSteps(it){
+  var g=it.g,N=g.length,P=it.p,k=Math.floor(P/N),m=N*k,r=P-m;
+  var top=el("div"); top.appendChild(groupRow(g,2,true));
+  var q=el("div","q"); q.innerHTML='Que figura fica na posição <span class="badge">'+ord(P)+'</span>?'; top.appendChild(q); stage.appendChild(top);
+  var box=el("div"); stage.appendChild(box);
+  var nOpts=[2,3,4,5]; if(nOpts.indexOf(N)<0)nOpts.push(N); nOpts.sort();
+  chipsStep(box,"Passo 1 · Quantas figuras tem o grupo?",nOpts,N,function(){
+    var low=m-N>0?m-N:m+2*N, opts=[low,m,m+N].sort(function(a,b){return a-b});
+    chipsStep(box,"Passo 2 · Tabuada do "+N+": qual é o número mais perto de "+P+", sem passar?",opts,m,function(s2){
+      s2.appendChild(el("div","res",N+" × "+k+" = "+m));
+      var ro=[r,r+1,r>0?r-1:r+2].sort(function(a,b){return a-b});
+      chipsStep(box,"Passo 3 · Quanto sobra? "+P+" − "+m+" = ?",ro,r,function(s3){
+        s3.appendChild(el("div","res",r===0?"Não sobra nada: é a última figura do grupo!":"Sobram "+r+": é a "+r+".ª figura do grupo."));
+        var kinds=g.split("").filter(function(c,i,a){return a.indexOf(c)===i}); var ex=["T","C","Q","S"].filter(function(c){return kinds.indexOf(c)<0})[0]; kinds.push(ex); kinds.sort();
+        var ans=r===0?g[N-1]:g[r-1];
+        chipsStep(box,"Passo 4 · Que figura é?",kinds,ans,function(){complete(r===0?"A "+ord(P)+" é a última do grupo.":"A "+ord(P)+" é a "+r+".ª figura do grupo.")},"fig");
+      });
+    });
+  });
+}
+function runChoice(it){
+  stage.appendChild(stripEl(it.g,it.n));
+  stage.appendChild(el("div","q",it.q));
+  var c=el("div","chips"); stage.appendChild(c); var solved=false;
+  it.opts.forEach(function(o){
+    var b=el("button","opt",o); b.type="button";
+    b.onclick=function(){
+      if(solved)return;
+      if(o===it.ok){solved=true;b.classList.add("ok");c.querySelectorAll("button").forEach(function(x){x.disabled=true});complete(it.ex)}
+      else wrong(b,"Não é essa. Lê outra vez e pensa na tabuada.");
+    };
+    c.appendChild(b);
+  });
+}
+
+/* ---------- fluxo ---------- */
+function render(){
+  mistake=false; head();
+  var lv=LEVELS[L],it=lv.items[I];
+  if(lv.kind==="complete")runComplete(it);
+  else if(lv.kind==="endgroup")runEndGroup(it);
+  else if(lv.kind==="marklast")runMarkLast(it);
+  else if(lv.kind==="steps")runSteps(it);
+  else runChoice(it);
+  foot(); setProgress();
+}
+function advance(){
+  I++;
+  if(I>=LEVELS[L].items.length){L++;I=0}
+  if(L>=LEVELS.length){showEnd();return}
+  render(); window.scrollTo({top:0,behavior:"auto"});
+}
+function showEnd(){
+  finished=true; setProgress(); stage.innerHTML="";
+  var d=el("div","end");
+  var stars=first>=TOTAL*0.85?"★★★":first>=TOTAL*0.55?"★★☆":"★☆☆";
+  d.appendChild(el("div","stars",stars));
+  d.appendChild(el("div","big","Acertou à primeira em "+first+" de "+TOTAL));
+  var t=first>=TOTAL*0.85?"Excelente trabalho! Já domina as sequências de repetição.":first>=TOTAL*0.55?"Muito bom! Com mais um pouco de treino fica ainda mais seguro(a).":"Bom esforço! Vale a pena jogar outra vez e usar o truque da tabuada.";
+  d.appendChild(el("p",null,t));
+  var b=el("button","go","Jogar outra vez"); b.type="button"; b.onclick=function(){L=0;I=0;done=0;first=0;finished=false;render();window.scrollTo({top:0})};
+  d.appendChild(b); stage.appendChild(d); window.scrollTo({top:0});
+}
+/* exemplo nas instruções */
+(function(){var e=$("#ex-pais");"STTSTTSTT".split("").forEach(function(k){e.innerHTML+=fig(k,28)});e.innerHTML+='<span class="dots">…</span>'})();
+render();
+</script>
+</body>
+</html>

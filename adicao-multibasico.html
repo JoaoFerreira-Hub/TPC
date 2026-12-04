@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adição com material multibásico</title>
+<style>
+:root{
+  --bg:#fbfaf6; --ink:#1d2433; --muted:#5b6475; --line:#d9d5c8; --card:#ffffff;
+  --plate:#3f8fd8; --plate-d:#2b6cb0; --bar:#f0ad2e; --bar-d:#b9791a; --unit:#e2553a; --unit-d:#a63a25;
+  --cube:#8e5bc9; --cube-d:#5e3a91; --long:#2fa37a; --long-d:#1c6e50;
+  --new:#12805c; --accent:#1f3a5f; --ok:#12805c; --warn:#b3261e;
+  --u:clamp(9px,1.05vw,14px);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Calibri,Arial,sans-serif;font-size:18px;line-height:1.35}
+header{padding:12px 20px 4px}
+h1{margin:0;font-size:26px;color:var(--accent)}
+.sub{color:var(--muted);font-size:15px}
+.bar-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 20px 10px;border-bottom:1px solid var(--line)}
+.bar-top label{font-weight:600}
+input[type=number]{width:112px;font-size:26px;padding:4px 8px;border:2px solid var(--line);border-radius:8px;text-align:center}
+select{font-size:17px;padding:8px;border:2px solid var(--line);border-radius:8px;background:#fff}
+button{font:inherit;font-weight:600;padding:10px 16px;border-radius:10px;border:2px solid var(--accent);background:#fff;color:var(--accent);cursor:pointer;min-height:46px}
+button:hover{background:#eef3fa}
+button.primary{background:var(--accent);color:#fff}
+button.primary:hover{background:#2a4d7c}
+button.tool{border-color:var(--line);color:var(--ink)}
+button.tool.on{border-color:var(--accent);background:var(--accent);color:#fff}
+.sep{width:1px;height:34px;background:var(--line);margin:0 4px}
+main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:18px;padding:14px 20px}
+@media (max-width:900px){main{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+
+/* quadro */
+.board{display:grid;gap:0 12px;align-items:stretch}
+.board.n3{--u:clamp(8px,.68vw,13px)}
+.board.n4{--u:clamp(6px,.5vw,10px)}
+.board.n5{--u:clamp(5px,.38vw,8px)}
+.board .hd{font-weight:700;font-size:19px;text-align:center;padding:2px 0 6px;color:var(--accent);line-height:1.15}
+.board .hd small{display:block;font-size:13px;color:var(--muted);font-weight:600}
+.board .rl{display:flex;flex-direction:column;justify-content:center;font-weight:700;font-size:17px;color:var(--muted);padding-right:6px;text-align:right}
+.board .rl b{font-size:30px;color:var(--ink);line-height:1}
+.col{border:2px dashed var(--line);border-radius:12px;padding:8px;min-height:250px;display:flex;flex-direction:column}
+.col.focus{border-color:var(--accent);background:#f3f7fc}
+.col.drop{border-color:var(--new);background:#e9f6f0}
+.count{font-size:14px;color:var(--muted);min-height:20px;margin-bottom:6px;line-height:1.2}
+.count b{color:var(--ink)}
+.blocks{display:flex;flex-wrap:wrap;gap:calc(var(--u)*.6);align-content:flex-start;flex:1}
+.cell{padding:8px;display:flex;flex-wrap:wrap;gap:calc(var(--u)*.6);align-content:flex-start;min-height:70px}
+.cell.fix{background:#f1efe7;border-radius:10px}
+.cell.res{background:#e7f5ee;border-radius:10px;border:2px solid transparent}
+.cell.res.done{border-color:var(--ok)}
+.trace{grid-column:1 / -1;height:6px;background:var(--ink);border-radius:3px;margin:10px 0}
+
+/* peças nativas */
+.blk{position:relative;border-radius:3px;transition:transform .12s,opacity .2s;cursor:pointer}
+.blk:hover{transform:scale(1.04)}
+.blk.fix{cursor:default}.blk.fix:hover{transform:none}
+.blk.draggable{touch-action:none;cursor:grab}
+.blk.drag-src{opacity:.25}
+.blk.unit{width:var(--u);height:var(--u);background:var(--unit);border:1.5px solid var(--unit-d);box-sizing:content-box}
+.blk.rod{width:var(--u);height:calc(var(--u)*10);background:repeating-linear-gradient(0deg,transparent 0 calc(var(--u) - 1px),rgba(255,255,255,.6) calc(var(--u) - 1px) var(--u)),var(--bar);border:1.5px solid var(--bar-d);box-sizing:content-box}
+.blk.plate{width:calc(var(--u)*10);height:calc(var(--u)*10);background:
+  repeating-linear-gradient(0deg,transparent 0 calc(var(--u) - 1px),rgba(255,255,255,.55) calc(var(--u) - 1px) var(--u)),
+  repeating-linear-gradient(90deg,transparent 0 calc(var(--u) - 1px),rgba(255,255,255,.55) calc(var(--u) - 1px) var(--u)),var(--plate);border:2px solid var(--plate-d);box-sizing:content-box}
+.blk.cube{width:calc(var(--u)*10);height:calc(var(--u)*10);margin:0 calc(var(--u)*.5) calc(var(--u)*.5) 0;background:
+  repeating-linear-gradient(0deg,transparent 0 calc(var(--u) - 1px),rgba(255,255,255,.5) calc(var(--u) - 1px) var(--u)),
+  repeating-linear-gradient(90deg,transparent 0 calc(var(--u) - 1px),rgba(255,255,255,.5) calc(var(--u) - 1px) var(--u)),var(--cube);border:2px solid var(--cube-d);box-sizing:content-box;box-shadow:calc(var(--u)*.5) calc(var(--u)*.5) 0 var(--cube-d)}
+.blk.long{width:calc(var(--u)*3);height:calc(var(--u)*10);background:repeating-linear-gradient(0deg,transparent 0 calc(var(--u) - 1px),rgba(255,255,255,.6) calc(var(--u) - 1px) var(--u)),var(--long);border:2px solid var(--long-d);box-sizing:content-box}
+.blk.out{opacity:.28}
+.blk.out::after,.cs.out::after{content:"";position:absolute;inset:-1px;background:
+  linear-gradient(to top right,transparent calc(50% - 1.5px),var(--warn) calc(50% - 1.5px) calc(50% + 1.5px),transparent calc(50% + 1.5px)),
+  linear-gradient(to bottom right,transparent calc(50% - 1.5px),var(--warn) calc(50% - 1.5px) calc(50% + 1.5px),transparent calc(50% + 1.5px))}
+
+.fresh{animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.ghost{position:fixed;z-index:50;pointer-events:none;opacity:.9;transform:translate(-50%,-50%);filter:drop-shadow(0 6px 8px rgba(0,0,0,.3))}
+
+
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;color:var(--muted);font-size:15px;align-items:center}
+.legend i{display:inline-block;vertical-align:middle;margin-right:5px}
+/* algoritmo */
+.alg{border-collapse:collapse;margin:6px auto 0;font-variant-numeric:tabular-nums}
+.alg td{width:80px;height:74px;text-align:center;vertical-align:bottom;font-size:50px;position:relative;padding:0}
+.alg.n5 td{width:62px;font-size:42px}
+.alg.n4 td{width:72px;font-size:46px}
+.alg th{font-size:15px;color:var(--muted);font-weight:600;padding-bottom:4px}
+.alg .op{width:40px;font-size:40px;color:var(--muted)}
+.alg tr.top td{height:44px;font-size:30px;color:var(--new);font-weight:700}
+.alg tr.sub td{border-bottom:5px solid var(--ink)}
+.alg tr.sub td.op{border-bottom:0}
+.alg td.cur{background:#eef3fa}
+.alg s{color:var(--warn);text-decoration-thickness:4px;opacity:.85}
+.alg .res{color:var(--ok);font-weight:700}
+.alg .q{color:#b9b4a5}
+.msg{margin-top:12px;padding:12px 14px;border-radius:10px;background:#eef3fa;border-left:6px solid var(--accent);min-height:70px;font-size:20px}
+.msg.ok{background:#e7f5ee;border-color:var(--ok)}
+.msg.bad{background:#fdecea;border-color:var(--warn)}
+.hide{display:none!important}
+.foot{padding:4px 20px 18px;color:var(--muted);font-size:14px}
+
+.board .rl.small{font-size:16px}
+.cell.par{background:#f1efe7;border-radius:10px;padding:8px;display:flex;flex-wrap:wrap;gap:calc(var(--u)*.6);align-content:flex-start;min-height:70px}
+.cell.res{min-height:110px;flex-direction:column;flex-wrap:nowrap;align-content:stretch}
+.cell.res .pcs{display:flex;flex-wrap:wrap;gap:calc(var(--u)*.6);align-content:flex-start}
+.cell.res.focus{border-color:var(--accent);background:#eef3fa}
+.cell.res.drop{border-color:var(--new);background:#d9f0e6}
+.cell.res.done{border-color:var(--ok)}
+.cell .lab{font-size:14px;color:var(--muted);min-height:18px;margin-bottom:4px;line-height:1.2}
+.cell .lab b{color:var(--ink)}
+.blk.par{cursor:pointer}
+.blk.gone{opacity:.25;cursor:default}
+.blk.gone:hover{transform:none}
+.blk.tr{outline:3px solid var(--new);outline-offset:1px}
+.blk.grp{outline:3px dashed var(--accent);outline-offset:1px;touch-action:none;cursor:grab}
+.alg tr.top td{color:var(--new)}
+.cell.par.drop{background:#d9f0e6;outline:3px solid var(--new)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Adição com material multibásico</h1>
+  <div class="sub">Até às dezenas de milhar · as colunas aparecem conforme as parcelas · junta as peças das duas parcelas na soma · 10 peças formam 1 peça da ordem seguinte (transporte)</div>
+</header>
+
+<div class="bar-top">
+  <label for="m">Parcela 1</label><input id="m" type="number" min="1" max="99999" value="358">
+  <label for="s">Parcela 2</label><input id="s" type="number" min="1" max="99999" value="147">
+  <button class="primary" id="usar">Usar</button>
+  <select id="ex" aria-label="Exemplos">
+    <option value="">Exemplos…</option>
+    <option value="234,152">234 + 152 (sem transporte)</option>
+    <option value="347,128">347 + 128 (unidades)</option>
+    <option value="325,247">325 + 247 (unidades e dezenas)</option>
+    <option value="358,147">358 + 147 (transporte em duas ordens)</option>
+    <option value="689,234">689 + 234 (transporte em todas)</option>
+    <option value="52,39">52 + 39 (duas ordens)</option>
+    <option value="999,1">999 + 1 (zeros seguidos)</option>
+    <option value="999,999">999 + 999 (nova ordem)</option>
+    <option value="4276,3858">4 276 + 3 858 (unidades de milhar)</option>
+    <option value="38457,25689">38 457 + 25 689 (dezenas de milhar)</option>
+    <option value="9999,1">9 999 + 1 (zeros seguidos)</option>
+  </select>
+  <button id="novo">Novo (com transporte)</button>
+  <span class="sep"></span>
+  <button id="passo">Próximo passo</button>
+  <button id="resolver">Resolver</button>
+  <button id="anular">Anular</button>
+  <button id="reiniciar">Recomeçar</button>
+  <span class="sep"></span>
+  <button class="tool on" id="tAj">Ajuda</button>
+  <button class="tool on" id="tAlg">Algoritmo</button>
+</div>
+
+<main>
+  <section class="panel" aria-label="Material">
+    <div id="cols"></div>
+    <div class="legend">
+      <span><i class="blk unit" style="width:10px;height:10px"></i>unidade = 1</span>
+      <span><i class="blk rod" style="width:6px;height:22px"></i>barra = 10</span>
+      <span><i class="blk plate" style="width:20px;height:20px"></i>placa = 100</span>
+      <span><i class="blk cube" style="width:18px;height:18px"></i>cubo = 1 000</span>
+      <span><i class="blk long" style="width:9px;height:22px"></i>barra de cubos = 10 000</span>
+      <span><i style="width:14px;height:14px;outline:3px solid #12805c;display:inline-block"></i>contorno verde = peça que veio da ordem anterior (vai um)</span>
+    </div>
+  </section>
+  <section class="panel" id="algPanel" aria-label="Algoritmo">
+    <table class="alg" id="alg"></table>
+    <div class="msg" id="msg"></div>
+  </section>
+</main>
+<div class="foot">As parcelas ficam em cima, como referência. Toca nas peças de cada parcela para as juntar na soma (por baixo do traço). Quando a soma de uma coluna chega a 10 peças ou mais, as 10 formam 1 peça da ordem seguinte (destacada): arrasta-a inteira para a parcela 1, na coluna da esquerda, onde se escreve o «vai um». Depois junta-a à soma como as outras peças. Funciona sem ligação à internet.</div>
+
+<script>
+(function(){
+const FULL=["Dezenas de milhar","Unidades de milhar","Centenas","Dezenas","Unidades"];
+const FULLW=["10 000","1 000","100","10","1"];
+const FULLS=["DM","UM","C","D","U"];
+const CL=["unit","rod","plate","cube","long"];
+const PN=["unidade","barra","placa","cubo","barra de cubos"], PNP=["unidades","barras","placas","cubos","barras de cubos"];
+let S, ajuda=true, mostrarAlg=true, timer=null, custom=null, drag=null;
+const $=id=>document.getElementById(id);
+const F=n=>Array.from({length:n},()=>false);
+const names=i=>FULL[5-S.N+i], expo=i=>S.N-1-i;
+function digs(n,N){ return String(n).padStart(N,"0").split("").map(Number); }
+
+function init(a,b){
+  const sum=a+b, N=Math.max(3,String(sum).length);
+  S={N,A:a,B:b,sum,base:Math.max(3,String(Math.max(a,b)).length),a:digs(a,N),b:digs(b,N),hist:[],cols:[]};
+  for(let i=0;i<N;i++) S.cols.push({ja:F(S.a[i]),jb:F(S.b[i]),ca:[],soma:[]});
+  custom=null; $("m").value=a; $("s").value=b; render();
+}
+function clone(){return JSON.stringify(S.cols);}
+function clearF(){ S.cols.forEach(c=>{c.soma.forEach(x=>x.f=false);c.ca.forEach(x=>x.f=false);}); }
+function snap(){ S.hist.push(clone()); clearF(); }
+function undo(){ if(!S.hist.length) return; S.cols=JSON.parse(S.hist.pop()); clearF(); render(); }
+
+const count=i=>S.cols[i].soma.length;
+const allJoined=i=>S.cols[i].ja.every(x=>x)&&S.cols[i].jb.every(x=>x)&&S.cols[i].ca.every(x=>x.j);
+const complete=i=>allJoined(i)&&count(i)<10;
+function done(i){ return complete(i)&&(i===S.N-1||done(i+1)); }
+function firstOpen(){ for(let i=S.N-1;i>=0;i--) if(!complete(i)) return i; return -1; }
+const recv=i=>S.cols[i].ca.length;
+function v0(){ let v=S.N-S.base; for(let j=0;j<v;j++) if(recv(j)>0||count(j)>0){v=j;break;} return v; }
+
+function join(i,w,k){
+  if(w==="c"){
+    const it=S.cols[i].ca[k];
+    if(it.j){ say("Essa peça já está na soma (Anular desfaz).","bad"); return false; }
+    snap(); it.j=true; S.cols[i].soma.push({t:true,f:true}); render(); return true;
+  }
+  const arr=w==="a"?S.cols[i].ja:S.cols[i].jb;
+  if(arr[k]){ say("Essa peça já está na soma (Anular desfaz).","bad"); return false; }
+  snap(); arr[k]=true; S.cols[i].soma.push({t:false,f:true}); render(); return true;
+}
+function group(i){
+  if(i<=0||count(i)<10) return false;
+  snap(); S.cols[i].soma.splice(0,10); S.cols[i-1].ca.push({j:false,f:true}); render(); return true;
+}
+
+const el=(tag,cls,html)=>{const d=document.createElement(tag); if(cls) d.className=cls; if(html!==undefined) d.innerHTML=html; return d;};
+function render(){
+  const root=$("cols"), V0=v0(), V=S.N-V0; root.className="board n"+V; root.innerHTML="";
+  root.style.gridTemplateColumns="96px repeat("+V+",minmax(0,1fr))";
+  const open=firstOpen();
+  root.appendChild(el("div"));
+  for(let i=V0;i<S.N;i++) root.appendChild(el("div","hd",names(i)+"<small>"+FULLW[5-S.N+i]+"</small>"));
+  const par=(w,lab,op)=>{
+    root.appendChild(el("div","rl",(op?"<span>"+op+"</span>":"")+lab+"<b>"+(w==="a"?S.A:S.B).toLocaleString("pt-PT")+"</b>"));
+    for(let i=V0;i<S.N;i++){
+      const e=expo(i), c=el("div","cell par"); c.dataset.i=i; c.dataset.row=(w==="a"?"1":"2");
+      const arr=w==="a"?S.cols[i].ja:S.cols[i].jb;
+      arr.forEach((j,k)=>{ const b=el("div","blk "+CL[e]+(j?" gone":" par")); b.setAttribute("aria-label",PN[e]); if(!j) wireJoin(b,i,w,k); c.appendChild(b); });
+      if(w==="a") S.cols[i].ca.forEach((x,k)=>{ const b=el("div","blk "+CL[e]+" tr"+(x.j?" gone":" par")+(x.f?" fresh":"")); b.setAttribute("aria-label",PN[e]+" vinda da ordem anterior"); if(!x.j) wireJoin(b,i,"c",k); c.appendChild(b); });
+      root.appendChild(c);
+    }
+  };
+  par("a","Parcela 1","");
+  par("b","Parcela 2","+");
+  root.appendChild(el("div","trace"));
+  const all=open===-1;
+  root.appendChild(el("div","rl","<span>=</span>Soma"+(all?"<b>"+S.sum.toLocaleString("pt-PT")+"</b>":"")));
+  for(let i=V0;i<S.N;i++){
+    const e=expo(i), n=count(i);
+    const c=el("div","cell res"+(i===open?" focus":"")+(done(i)?" done":"")); c.dataset.i=i;
+    let lab=""; if(n>0) lab="<b>"+n+"</b> "+(n===1?PN[e]:PNP[e])+(n>=10&&i>0?" · 10 "+PNP[e]+" = 1 "+PN[e+1]:"");
+    c.appendChild(el("div","lab",lab));
+    const w=el("div","pcs");
+    const pack=n>=10&&i>0;
+    if(pack){ const pk=el("div","blk "+CL[e+1]+" grp fresh"); pk.setAttribute("aria-label","10 "+PNP[e]+" = 1 "+PN[e+1]); wireGroup(pk,i); w.appendChild(pk); }
+    S.cols[i].soma.forEach((x,idx)=>{
+      if(pack&&idx<10) return;
+      const b=el("div","blk "+CL[e]+(x.t?" tr":"")+(x.f?" fresh":"")+" fix");
+      b.setAttribute("aria-label",PN[e]); w.appendChild(b);
+    });
+    c.appendChild(w); root.appendChild(c);
+  }
+  // algoritmo escrito
+  const t=$("alg"); t.className="alg n"+V;
+  let hd="<tr><th></th>", top="<tr class='top'><td class='op'></td>", mi="<tr><td class='op'></td>", si="<tr class='sub'><td class='op'>+</td>", re="<tr><td class='op'>=</td>";
+  for(let i=V0;i<S.N;i++){
+    hd+="<th>"+FULLS[5-S.N+i]+"</th>";
+    const p=Math.pow(10,S.N-1-i), r=recv(i);
+    top+="<td>"+(r>0?r:"")+"</td>";
+    mi+="<td"+(i===open?" class='cur'":"")+">"+(S.A<p?"":S.a[i])+"</td>";
+    si+="<td>"+(S.B<p?"":S.b[i])+"</td>";
+    const d=done(i);
+    re+="<td>"+(d?(S.sum<p?"":"<span class='res'>"+count(i)+"</span>"):"<span class='q'>?</span>")+"</td>";
+  }
+  t.innerHTML=hd+"</tr>"+top+"</tr>"+mi+"</tr>"+si+"</tr>"+re+"</tr>";
+  $("algPanel").classList.toggle("hide",!mostrarAlg);
+  $("tAlg").classList.toggle("on",mostrarAlg);
+  $("tAj").classList.toggle("on",ajuda);
+  updateMsg();
+}
+
+// toque numa peça de uma parcela = juntar à soma
+function wireJoin(b,i,w,k){
+  b.addEventListener("click",()=>{ stop(); join(i,w,k); });
+}
+// arrastar uma das 10 peças destacadas para a coluna da esquerda = transporte
+function wireGroup(el,i){
+  el.addEventListener("pointerdown",e=>{
+    if(e.button!==undefined && e.button>0) return;
+    stop();
+    drag={el,i,x0:e.clientX,y0:e.clientY,moving:false,ghost:null};
+    try{el.setPointerCapture(e.pointerId);}catch(_){}
+  });
+  el.addEventListener("pointermove",e=>{
+    if(!drag||drag.el!==el) return;
+    const dx=e.clientX-drag.x0, dy=e.clientY-drag.y0;
+    if(!drag.moving && Math.hypot(dx,dy)>8){
+      drag.moving=true;
+      const g=el.cloneNode(true); g.classList.add("ghost"); g.classList.remove("grp");
+      g.style.width=el.offsetWidth+"px"; g.style.height=el.offsetHeight+"px";
+      document.body.appendChild(g); drag.ghost=g; el.classList.add("drag-src");
+      const nx=document.querySelector('.cell.par[data-i="'+(i-1)+'"][data-row="1"]'); if(nx) nx.classList.add("drop");
+    }
+    if(drag.moving){ drag.ghost.style.left=e.clientX+"px"; drag.ghost.style.top=e.clientY+"px"; }
+  });
+  const end=e=>{
+    if(!drag||drag.el!==el) return;
+    const d=drag; drag=null;
+    document.querySelectorAll(".cell.drop").forEach(c=>c.classList.remove("drop"));
+    if(d.ghost) d.ghost.remove();
+    el.classList.remove("drag-src");
+    if(e.type==="pointercancel") return;
+    if(!d.moving){ say("Arrasta esta <b>"+PN[expo(d.i)+1]+"</b> para a parcela 1, na coluna das <b>"+names(d.i-1).toLowerCase()+"</b> (onde se escreve o 1).",""); return; }
+    const under=document.elementFromPoint(e.clientX,e.clientY);
+    const tg=under&&under.closest&&under.closest("[data-i]");
+    if(!tg) return;
+    const ti=parseInt(tg.dataset.i,10);
+    if(ti===d.i) return;
+    if(ti!==d.i-1||tg.dataset.row!=="1"){ say("A "+PN[expo(d.i)+1]+" vai para a <b>parcela 1</b>, na coluna das <b>"+names(d.i-1).toLowerCase()+"</b>.","bad"); return; }
+    stop(); group(d.i);
+  };
+  el.addEventListener("pointerup",end);
+  el.addEventListener("pointercancel",end);
+}
+
+function say(t,cls){ custom={t,cls}; showMsg(t,cls); setTimeout(()=>{custom=null;updateMsg();},2600); }
+function showMsg(t,cls){ const m=$("msg"); m.className="msg"+(cls?" "+cls:""); m.innerHTML=t; }
+function value(){ return S.cols.reduce((a,_,i)=>a+count(i)*Math.pow(10,expo(i)),0); }
+function updateMsg(){
+  if(custom) return;
+  const open=firstOpen();
+  if(open===-1){
+    const val=value(), certo=(val===S.sum);
+    showMsg("<b>"+S.A.toLocaleString("pt-PT")+" + "+S.B.toLocaleString("pt-PT")+" = "+val.toLocaleString("pt-PT")+"</b> (soma)"+(certo?" ✔":" — confere: devia dar "+S.sum),certo?"ok":"bad"); return;
+  }
+  if(!ajuda){ showMsg("Continua a adição.",""); return; }
+  const i=open, e=expo(i), n=count(i);
+  if(!allJoined(i)){
+    const cv=S.cols[i].ca.length;
+    showMsg("Nas <b>"+names(i).toLowerCase()+"</b> há "+S.a[i]+(cv?" (mais "+cv+" que veio da ordem anterior)":"")+" e "+S.b[i]+". <b>Toca nas peças</b> para as juntar na soma.",""); return;
+  }
+  if(n>=10){
+    showMsg("Juntaste <b>"+n+" "+PNP[e]+"</b>. Dez "+PNP[e]+" formam <b>1 "+PN[e+1]+"</b>: arrasta a "+PN[e+1]+" destacada para a <b>parcela 1</b>, na coluna das <b>"+names(i-1).toLowerCase()+"</b> (é onde se escreve o 1).",""); return;
+  }
+}
+
+function passo(){
+  const i=firstOpen(); if(i===-1) return false;
+  let k=S.cols[i].ja.indexOf(false); if(k>=0) return join(i,"a",k);
+  k=S.cols[i].jb.indexOf(false); if(k>=0) return join(i,"b",k);
+  k=S.cols[i].ca.findIndex(x=>!x.j); if(k>=0) return join(i,"c",k);
+  if(count(i)>=10) return group(i);
+  return false;
+}
+function stop(){ if(timer){clearInterval(timer);timer=null;$("resolver").textContent="Resolver";} }
+function resolver(){
+  if(timer){stop();return;}
+  $("resolver").textContent="⏸ Parar";
+  timer=setInterval(()=>{ if(!passo()){ stop(); } },600);
+}
+function usar(){
+  stop();
+  const a=parseInt($("m").value,10), b=parseInt($("s").value,10);
+  if(isNaN(a)||isNaN(b)||a<1||b<1||a>99999||b>99999){ init(358,147); say("Escolhe parcelas entre 1 e 99 999.","bad"); return; }
+  if(a+b>99999){ say("A soma tem de ficar abaixo de 100 000.","bad"); return; }
+  init(a,b);
+}
+function aleatorio(){
+  stop();
+  const N=Math.max(3,Math.min(5,Math.max(parseInt($("m").value,10)||358,parseInt($("s").value,10)||147).toString().length));
+  const lo=Math.pow(10,N-1), hi=Math.pow(10,N)-1;
+  for(let t=0;t<5000;t++){
+    const a=lo+Math.floor(Math.random()*(hi-lo+1)), b=lo/10+Math.floor(Math.random()*(hi-lo/10+1));
+    if(a+b>99999) continue;
+    const x=digs(a,N), y=digs(b,N); let car=0; for(let i=1;i<N;i++) if(x[i]+y[i]>=10) car++;
+    if(car>=1){ init(a,b); return; }
+  }
+}
+$("usar").onclick=usar;
+$("novo").onclick=aleatorio;
+$("ex").onchange=function(){ if(!this.value) return; const [a,b]=this.value.split(",").map(Number); $("m").value=a;$("s").value=b; usar(); this.value=""; };
+$("tAj").onclick=()=>{ajuda=!ajuda;render();};
+$("tAlg").onclick=()=>{mostrarAlg=!mostrarAlg;render();};
+$("passo").onclick=()=>{stop();passo();};
+$("resolver").onclick=resolver;
+$("anular").onclick=()=>{stop();undo();};
+$("reiniciar").onclick=()=>{stop();init(S.A,S.B);};
+$("m").addEventListener("keydown",e=>{if(e.key==="Enter")usar();});
+$("s").addEventListener("keydown",e=>{if(e.key==="Enter")usar();});
+window.__t={init,S:()=>S,passo,count,value,done,v0,open:firstOpen};
+init(358,147);
+})();
+</script>
+</body>
+</html>

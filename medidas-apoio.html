@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TPC de Matemática · Medidas de comprimento</title>
+<style>:root{
+  --tinta:#2b2b2b; --fundo:#fbf6e9; --cartao:#fffdf6; --linha:#d9cdae;
+  --ac:#2f6fb0; --ac2:#e6f0fa;
+  --ok:#2e7d4f; --okf:#e3f4ea; --aviso:#a65a08; --avisof:#fdeccf;
+  --m:#1565c0; --dm:#2e7d32; --cm:#e65100; --mm:#7b1fa2;
+}
+body.tema-pt{--ac:#b3322f;--ac2:#fbe6e3;--fundo:#fbf5ea}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{font-size:22px}
+body.apoio{letter-spacing:.03em;word-spacing:.12em}
+body{margin:0;padding:.4rem .6rem 3rem;background:var(--fundo);color:var(--tinta);font-family:Arial,Helvetica,sans-serif;font-size:1rem;line-height:1.6;text-align:left}
+.caixa{max-width:900px;margin:0 auto}
+em,i{font-style:normal}
+a,u{text-decoration:none}
+h1{font-size:1.15rem;margin:.1rem 0 .2rem;line-height:1.3}
+header{position:sticky;top:0;z-index:30;background:var(--fundo);padding:.3rem 0 .3rem;border-bottom:3px solid var(--linha)}
+.topo{display:flex;align-items:center;justify-content:space-between;gap:.4rem;flex-wrap:wrap}
+.ferr{display:flex;gap:.3rem;flex-wrap:wrap}
+.ferr button{font:inherit;font-size:.68rem;letter-spacing:.02em;word-spacing:0;padding:.1rem .55rem;min-height:2.2rem;border:2px solid var(--linha);border-radius:10px;background:#fff;color:var(--tinta);cursor:pointer}
+.ferr button[aria-pressed="false"]{opacity:.6}
+.ferr #bMenu{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700}
+.prog{font-size:.68rem;color:#5b5b5b;letter-spacing:.02em;min-height:1.1rem}
+/* trilho de progresso */
+.trilho{position:relative;height:2.6rem;margin:.15rem .4rem 0 .2rem}
+.trilho .fio{position:absolute;left:0;right:0;bottom:.25rem;height:.55rem;border-radius:.3rem;background:#e8e0c8;overflow:hidden}
+.trilho .fio span{display:block;height:100%;width:0;background:var(--ac);transition:width .4s}
+.trilho .meta{position:absolute;right:-.1rem;bottom:.15rem;font-size:.9rem;line-height:1}
+.trilho .mq{position:absolute;bottom:.55rem;height:1.9rem;width:auto;transform:translateX(-50%);transition:left .6s cubic-bezier(.4,.1,.3,1);pointer-events:none}
+body.apoio .trilho{height:.9rem}
+body.apoio .trilho .mq,body.apoio .trilho .meta{display:none}
+body.tema-mat .trilho .fio{background:repeating-linear-gradient(90deg,#c9d9ea 0 2px,#e8eef6 2px 10%);height:.7rem}
+details{background:var(--cartao);border:2px solid var(--linha);border-radius:14px;padding:.15rem .8rem;margin:.5rem 0}
+summary{cursor:pointer;font-weight:700;min-height:2.3rem;display:flex;align-items:center;font-size:.8rem}
+details p,details li{font-size:.7rem;line-height:1.5}
+details ul{padding-left:1.1rem;margin:.3rem 0}
+.aviso-voz{background:var(--avisof);border:2px solid #e3b56f;border-radius:12px;padding:.3rem .8rem;margin:.5rem 0;font-size:.7rem;line-height:1.5}
+.aviso-voz[hidden]{display:none}
+body.sem-voz .ouvir,body.sem-voz .so-voz{display:none}
+.ecra{margin-top:.7rem}
+.rot{font-size:.62rem;color:#5b5b5b;letter-spacing:.03em;margin:.1rem 0 .3rem}
+.instr{display:flex;gap:.6rem;align-items:flex-start;background:var(--ac2);border-radius:16px;padding:.45rem .8rem;margin-bottom:.7rem}
+.instr p{margin:.15rem 0;font-size:.95rem}
+.ouvir{flex:none;font:inherit;font-size:.85rem;min-width:2.8rem;min-height:2.8rem;border-radius:50%;border:3px solid var(--ac);background:#fff;cursor:pointer;line-height:1;letter-spacing:0;padding:0}
+.ouvir.grande{border-radius:16px;padding:.2rem .9rem;font-size:.8rem;min-width:0;letter-spacing:.03em}
+.ouvir:active,.ouvir.ativo{background:var(--ac);color:#fff}
+.grelha{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}
+.grelha.tres{grid-template-columns:1fr 1fr 1fr}
+.grelha.uma{grid-template-columns:1fr}
+@media (max-width:640px){html{font-size:19px}.grelha{grid-template-columns:1fr}.grelha.tres{grid-template-columns:1fr 1fr 1fr}}
+.cartao{font:inherit;text-align:left;letter-spacing:inherit;word-spacing:inherit;background:var(--cartao);border:3px solid var(--linha);border-radius:16px;padding:.45rem .85rem;min-height:3.2rem;cursor:pointer;color:var(--tinta);position:relative;line-height:1.45}
+.cartao:hover{border-color:#b7a878}
+.cartao.centro{text-align:center}
+.cartao.sel{border-color:var(--ac);background:var(--ac2)}
+.cartao.certo{border-color:var(--ok);background:var(--okf)}
+.cartao.certo::after{content:"✔";position:absolute;right:.6rem;top:.3rem;color:var(--ok);font-weight:700}
+.cartao.errado{border-color:var(--aviso);background:var(--avisof);opacity:.75}
+.cartao.treme{animation:treme .4s}
+.cartao[disabled]{cursor:default}
+@keyframes treme{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+.cartao .ind{position:absolute;left:.45rem;top:.3rem;font-size:.6rem;background:var(--ac);color:#fff;border-radius:50%;width:1.3rem;height:1.3rem;display:flex;align-items:center;justify-content:center;letter-spacing:0}
+.nav{display:flex;gap:.6rem;margin-top:.9rem;flex-wrap:wrap;align-items:center}
+.btn{font:inherit;letter-spacing:.03em;word-spacing:0;font-size:.88rem;padding:.3rem 1.1rem;min-height:3rem;border-radius:14px;border:3px solid var(--ac);background:#fff;color:var(--ac);cursor:pointer;font-weight:700}
+.btn.forte{background:var(--ac);color:#fff}
+.btn[disabled]{opacity:.4;cursor:default}
+.btn.disc{border-color:var(--linha);color:#4a4a4a;font-weight:400}
+.msg{min-height:2.2rem;font-size:.88rem;margin-top:.5rem;padding:.15rem .8rem;border-radius:12px}
+.msg:empty{display:none}
+.msg.ok{background:var(--okf);color:var(--ok);font-weight:700}
+.msg.tenta{background:var(--avisof);color:var(--aviso);font-weight:700}
+.msg.info{background:var(--ac2)}
+.res{background:var(--cartao);border:2px solid var(--linha);border-radius:16px;padding:.45rem .9rem;font-size:.78rem;line-height:1.55;margin:.4rem 0}
+.res ul{margin:.2rem 0;padding-left:1.1rem}
+.pausa{position:fixed;inset:0;background:rgba(251,246,233,.97);z-index:60;display:none;align-items:center;justify-content:center;text-align:center;padding:1rem}
+.pausa.ver{display:flex}
+.pausa div{max-width:620px}
+textarea.copiar{position:fixed;left:-999px;top:0}
+/* texto de leitura */
+.texto{background:var(--cartao);border:3px solid var(--linha);border-radius:18px;padding:.5rem .9rem .2rem}
+.texto h2{font-size:1.05rem;margin:.1rem 0 .3rem}
+.par{margin:0 0 .6rem;text-indent:1.6em;font-size:.95rem;line-height:1.75}
+.fr{border-radius:6px;padding:.05rem .1rem;cursor:pointer}
+.fr.lendo{background:#ffe9a8}
+.texto.prova .fr{background:rgba(255,200,61,.18);border-bottom:2px dotted #e0a000}
+.fr.certo{background:#c9f0cf!important;border-bottom:2px solid var(--ok)!important}
+.fr.errado{background:#fbd9d1!important;animation:treme .4s}
+.pal{border-radius:6px;padding:0 .08em;cursor:pointer;border-bottom:2px dotted #b7a878}
+.pal.certo{background:#c9f0cf;border-bottom:2px solid var(--ok)}
+.pal.errado{background:#fbd9d1;animation:treme .4s}
+.lembra{background:#fff8dc;border:2px dashed #e0a000;border-radius:14px;padding:.35rem .8rem;margin:.4rem 0;font-size:.82rem;line-height:1.55}
+.espaco{display:inline-block;min-width:3.2rem;border-bottom:3px solid #8b8b8b;margin:0 .1rem;text-align:center;font-weight:700;color:var(--ok)}
+.lac{margin:.35rem 0;font-size:.95rem}
+.lac .espaco{cursor:pointer;min-width:5rem}
+.lac .espaco.certo{color:var(--ok)}
+.lac .espaco.errado{color:var(--aviso)}
+.banco{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0}
+.banco .cartao{min-height:2.6rem;padding:.2rem .8rem}
+.banco .cartao.usado{opacity:.35}
+.frase-grande{font-size:1.05rem;line-height:1.8;background:var(--cartao);border:2px solid var(--linha);border-radius:14px;padding:.4rem .8rem;margin:.3rem 0}
+textarea.livre{width:100%;font:inherit;font-size:.95rem;border:3px solid var(--linha);border-radius:14px;padding:.4rem .7rem;min-height:5rem;background:#fff;letter-spacing:inherit}
+.modelo{background:var(--okf);border:2px solid #9ccfae;border-radius:12px;padding:.3rem .8rem;margin:.4rem 0;font-size:.85rem}
+.pistacx{background:#fff6d4;border:2px solid #e0a000;border-radius:14px;padding:.35rem .8rem;margin:.4rem 0;font-size:.88rem}
+.pistacx b{color:#7a5a00}
+/* fracções empilhadas */
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .15em;line-height:1.15;font-weight:700}
+.frac .n{border-bottom:3px solid currentColor;padding:0 .25em}
+.frac .d{padding:0 .25em}
+.u-m{color:var(--m);font-weight:800}.u-dm{color:var(--dm);font-weight:800}.u-cm{color:var(--cm);font-weight:800}.u-mm{color:var(--mm);font-weight:800}.u-km{color:#37474f;font-weight:800}
+/* tabela m|dm|cm|mm */
+.tabc{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;margin:.5rem 0;max-width:560px;margin-left:auto;margin-right:auto}
+.tabc .cab{text-align:center;font-weight:800;font-size:.95rem;border-radius:12px 12px 0 0;padding:.15rem 0;border:3px solid;border-bottom:0}
+.tabc .cab.m{color:var(--m);border-color:var(--m);background:#e3eefb}
+.tabc .cab.dm{color:var(--dm);border-color:var(--dm);background:#e4f3e5}
+.tabc .cab.cm{color:var(--cm);border-color:var(--cm);background:#fde9dc}
+.tabc .cab.mm{color:var(--mm);border-color:var(--mm);background:#f1e2f6}
+.tabc .cel{font:inherit;font-size:1.9rem;font-weight:700;text-align:center;min-height:3.8rem;border:3px solid #999;border-radius:0 0 12px 12px;background:#fff;cursor:pointer;color:var(--tinta);letter-spacing:0;padding:0;position:relative}
+.tabc .cel.m{border-color:var(--m)}.tabc .cel.dm{border-color:var(--dm)}.tabc .cel.cm{border-color:var(--cm)}.tabc .cel.mm{border-color:var(--mm)}
+.tabc .cel.sel{box-shadow:0 0 0 4px #ffe58a;background:#fffbe6}
+.tabc .cel.fixa{cursor:default;background:#f6f6f6}
+.tabc .cel.fant{color:#aaa;font-weight:400}
+.tabc .cel.certo{background:var(--okf)}
+.tabc .cel.errado{background:var(--avisof)}
+.tabc .fim{grid-column:auto;text-align:center;font-size:.75rem;font-weight:800;margin-top:.1rem}
+.pad{display:grid;grid-template-columns:repeat(6,1fr);gap:.35rem;max-width:560px;margin:.4rem auto}
+.pad button{font:inherit;font-size:1.3rem;font-weight:700;min-height:3.1rem;border-radius:12px;border:2px solid var(--linha);background:#fff;cursor:pointer;letter-spacing:0;padding:0}
+.pad button.apaga{grid-column:span 2;font-size:.8rem;font-weight:400}
+.alvo{font-size:1.15rem;text-align:center;margin:.3rem 0}
+/* visor do metro */
+.visor{background:#fff;border:3px solid var(--linha);border-radius:18px;padding:.6rem .8rem}
+.vrot{font-size:.66rem;color:#5b5b5b;margin:.2rem 0 .2rem;letter-spacing:.02em}
+.vbar{position:relative;height:3.2rem;background:#dbe8f8;border:3px solid var(--m);border-radius:6px;overflow:visible}
+.vbar .vfill{position:absolute;inset:0;background:linear-gradient(#5b9be0,#2f78c8);border-radius:2px}
+.vbar .vlinha{position:absolute;top:0;bottom:0;width:3px;background:#fff;opacity:0;transition:opacity .35s}
+.vbar .vlinha.v{opacity:1}
+.vbar .vlab{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:.62rem;font-weight:800;color:#fff;letter-spacing:0;word-spacing:0;opacity:0;transition:opacity .4s}
+.vbar .vlab.v{opacity:1}
+.vbar .vcm,.vbar .vmm{position:absolute;inset:0;opacity:0;transition:opacity .8s;pointer-events:none}
+.vbar .vcm{background-image:linear-gradient(90deg,transparent calc(100% - 1px),#fff calc(100% - 1px));background-size:1% 100%}
+.vbar .vmm{background-image:linear-gradient(90deg,transparent calc(100% - .5px),rgba(255,255,255,.9) calc(100% - .5px));background-size:.1% 100%}
+.vbar .vcm.v{opacity:1}.vbar .vmm.v{opacity:.35}
+.vfoco{position:absolute;top:-.35rem;bottom:-.35rem;border:4px solid;border-radius:5px;opacity:0;transition:left .6s,width .6s,opacity .4s,border-color .4s;pointer-events:none;box-sizing:border-box;min-width:6px}
+.vfoco.v{opacity:1}
+.vseta{position:absolute;top:-1.6rem;transform:translateX(-50%);font-size:.7rem;font-weight:800;opacity:0;transition:opacity .4s;white-space:nowrap;letter-spacing:0;word-spacing:0}
+.vseta.v{opacity:1}
+.vlupa{position:relative;height:3.6rem;border:3px solid;border-radius:8px;overflow:hidden;display:none;margin-top:.2rem}
+.vlupa.v{display:flex}
+.vlupa .parte{flex:1;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:800;color:#fff;border-right:3px solid #fff;letter-spacing:0;word-spacing:0;opacity:0;transform:scaleX(.2);transition:opacity .35s,transform .35s}
+.vlupa .parte.v{opacity:1;transform:none}
+.vlupa .parte:last-child{border-right:0}
+.vlupa .todo{flex:1;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:.95rem}
+.vtexto{font-size:.88rem;line-height:1.65;margin:.5rem 0}
+.vtexto p{margin:.25rem 0}
+.contador{display:flex;gap:.6rem;align-items:center;margin:.3rem 0;flex-wrap:wrap}
+.cbar{position:relative;height:2.2rem;flex:1 1 100%;border:3px solid;border-radius:6px;overflow:hidden;background:#fff}
+.cbar .seg{position:absolute;inset:0}
+.cbar .cort{position:absolute;top:0;bottom:0;right:0;width:100%;background:#fff}
+.cnum{font-size:1.05rem;font-weight:800;min-width:9rem}
+.escada{display:grid;gap:.3rem;margin:.4rem auto;max-width:560px}
+.degrau{border-radius:12px;padding:.25rem .8rem;color:#fff;font-weight:800;font-size:1rem;display:flex;justify-content:space-between;align-items:center}
+.seta{text-align:center;font-size:.8rem;color:#555;font-weight:700}
+.sinal-crocodilo{font-size:.7rem;color:#5b5b5b;text-align:center;margin:.1rem 0}
+.sinais{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem;margin-top:.5rem}
+.sinais .cartao{font-size:1.9rem;text-align:center;font-weight:700}
+.par2{display:grid;grid-template-columns:1fr 1fr;gap:.5rem 1rem;align-items:stretch}
+.ligacoes .cartao{min-height:3rem;font-size:.88rem}
+.caixas{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.6rem}
+.caixa-dest{border:3px dashed var(--ac);border-radius:16px;padding:.3rem .6rem;min-height:5rem;background:var(--ac2);cursor:pointer}
+.caixa-dest h3{font-size:.85rem;margin:.1rem 0 .2rem}
+.caixa-dest .dentro span{display:inline-block;background:#fff;border:2px solid var(--ok);border-radius:10px;padding:.05rem .5rem;margin:.15rem .15rem .15rem 0;font-size:.8rem}
+.caixa-dest.alvoativo{background:#fff3c4}
+.menu-lista .cartao{min-height:3.4rem}
+.menu-lista .tipo{display:block;font-size:.62rem;color:#5b5b5b;margin-top:.1rem}
+.menu-lista .feito{color:var(--ok);font-weight:800;margin-left:.4rem}
+.fim-ecra{text-align:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#metroA .ctl{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.4rem 0}
+#metroA button{font:inherit;font-size:.8rem;min-height:2.8rem;padding:.2rem 1rem;border-radius:12px;border:3px solid #2f6fb0;background:#fff;color:#2f6fb0;font-weight:700;cursor:pointer}
+#metroA button.forte{background:#2f6fb0;color:#fff}
+#metroA button[disabled]{opacity:.35;cursor:default}
+#metroA .nivel{font-size:.8rem;color:#555;flex:1;text-align:right}
+#metroA .mesa{background:#fff;border:3px solid #d9cdae;border-radius:18px;padding:.7rem .8rem .5rem;perspective:900px}
+#metroA .linha{margin:.15rem 0 .1rem}
+#metroA .rot{font-size:.62rem;color:#555;margin:.35rem 0 .1rem;display:flex;justify-content:space-between;align-items:flex-end}
+#metroA .rot b{font-size:.78rem}
+#metroA .reg{display:grid;height:3rem;border-radius:7px;overflow:hidden;position:relative;border:2px solid #333}
+#metroA .seg{position:relative;display:flex;align-items:flex-end;justify-content:center;font-size:.55rem;font-weight:800;color:#fff;padding-bottom:.1rem;border-right:2px solid rgba(255,255,255,.85);cursor:pointer;transition:filter .2s}
+#metroA .seg:last-child{border-right:0}
+#metroA .seg.fora{filter:grayscale(.85) brightness(1.55)}
+#metroA .seg i{position:absolute;top:.15rem;left:50%;transform:translateX(-50%);width:.45rem;height:.45rem;border-radius:50%;background:rgba(255,255,255,.7);display:none}
+#metroA .gr .seg i{display:block}
+#metroA .seg.n .tx{opacity:1}
+#metroA .tx{letter-spacing:0}
+#metroA .a-m{background:var(--m)}
+#metroA .a-dm{background:var(--dm)}
+#metroA .a-cm{background:var(--cm)}
+#metroA .a-mm{background:var(--mm)}
+#metroA .cm100 .seg{border-right:1px solid rgba(255,255,255,.8);font-size:.5rem}
+#metroA .cm100 .seg:nth-child(10n){border-right:3px solid #fff}
+#metroA .dobra{transform-origin:top center;transition:transform .8s cubic-bezier(.3,.1,.2,1),opacity .5s,max-height .8s,margin .8s;overflow:visible}
+#metroA .dobra.fechada{transform:rotateX(-92deg);opacity:0;max-height:0;margin:0;pointer-events:none}
+#metroA .dobra.aberta{max-height:12rem}
+#metroA .dobra .seg{transform-origin:left center;transition:transform .5s}
+#metroA .dobra.fechada .seg{transform:scaleX(.05)}
+#metroA .hach{position:relative;height:3rem;border:2px solid #333;border-radius:7px;background:#ede0f5;overflow:hidden}
+#metroA .hach .tr{position:absolute;inset:0;background-image:linear-gradient(90deg,transparent calc(100% - 1px),#7b1fa2 calc(100% - 1px));background-size:.1% 100%;opacity:.55}
+#metroA .hach .sel{position:absolute;top:0;bottom:0;left:0;background:rgba(123,31,162,.45);transition:width .4s}
+#metroA .lupa{position:relative;margin:.1rem 0 0}
+#metroA .lupa .reg{height:3.6rem}
+#metroA .conta{background:#fff8dc;border:2px dashed #e0a000;border-radius:14px;padding:.3rem .8rem;margin:.6rem 0;font-size:.85rem;min-height:2.6rem}
+#metroA .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .15em;line-height:1.1;font-weight:700;font-size:.9em}
+#metroA .frac .n{border-bottom:2px solid currentColor;padding:0 .2em}
+#metroA .frac .d{padding:0 .2em}
+#metroA .u-m{color:var(--m);font-weight:800}
+#metroA .u-dm{color:var(--dm);font-weight:800}
+#metroA .u-cm{color:var(--cm);font-weight:800}
+#metroA .u-mm{color:var(--mm);font-weight:800}
+#metroA .dica{font-size:.68rem;color:#555;margin:.3rem 0}
+#metroA .painel{background:#fff8dc;border:2px dashed #e0a000;border-radius:14px;padding:.4rem .8rem;margin:.5rem 0;font-size:.78rem;line-height:1.5}
+#metroA .painel ol{margin:.2rem 0 .1rem;padding-left:1.2rem}
+#metroA .escolha{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin:.5rem 0}
+#metroA .escolha .un{min-width:3.6rem;padding:.2rem .6rem}
+#metroA .escolha .un.on{background:#2f6fb0;color:#fff}
+#metroA .escolha .val{font-size:1.2rem;font-weight:800;min-width:6.5rem;text-align:center}
+#metroA .escolha .pm{min-width:3.2rem;padding:.2rem .5rem}
+#metroA .sv{width:100%;height:100%;display:block}
+#metroA .aviso{background:#ede0f5;border-radius:12px;padding:.3rem .7rem;margin-bottom:.4rem;font-size:.74rem;line-height:1.45}
+#metroA .hach .sel{background:rgba(123,31,162,.35)}
+#metroA .hach .tr{display:none}</style></head><body>
+<div class="caixa">
+<header><div class="topo"><h1>TPC de Matemática · Medidas de comprimento</h1><div class="ferr"><button id="bMenos" aria-label="Letra mais pequena">A−</button><button id="bMais" aria-label="Letra maior">A+</button><button id="bSom" aria-pressed="true">Som: sim</button><button id="bMenu">Menu</button><button id="bPausa">Pausa</button></div></div>
+<div class="trilho"><div class="fio"><span id="barraP"></span></div><span class="meta">🏁</span></div><div class="prog" id="prog"></div></header>
+<div class="aviso-voz" id="avisoVoz" hidden></div>
+<details><summary>Instruções para os pais</summary><ul><li>A criança pode fazer a página sozinha ou com ajuda. Cada resposta tem duas tentativas; à segunda, aparece a resposta certa e a página continua.</li><li>O botão «Menu» deixa escolher o nível que se quer fazer, por qualquer ordem. Não é preciso repetir tudo do princípio.</li><li>Pode parar a qualquer momento e continuar mais tarde. A página guarda o que já foi feito, mas só no mesmo computador e no mesmo navegador.</li><li>Para ouvir as instruções, use o Microsoft Edge e tenha o som ligado.</li><li>No fim, há um resumo opcional. «Enviar ao professor» abre o email; se o email não abrir, use «Copiar o resumo» e cole-o numa mensagem. Só sai o que decidir enviar.</li></ul></details>
+<main id="ecra" class="ecra" aria-live="polite"></main>
+</div>
+<div class="pausa" id="pausa"><div><p style="font-size:1.1rem">Estás em pausa. Descansa um bocadinho.</p><button class="btn forte" id="bContinuar">Continuar</button></div></div>
+<textarea class="copiar" id="areaCopia" aria-hidden="true" tabindex="-1"></textarea>
+<script>window.APP={variante:'apoio',tema:'mat',id:'mat_0412_a',email:'Jf750430@edu.azores.gov.pt',assunto:'TPC de Matemática · Medidas de comprimento'};</script><script>/* Motor comum das páginas de TPC digital: menu livre por níveis, itens com 2 tentativas, resumo. */
+(function(){
+'use strict';
+var APP=window.APP;
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function txt(html){var d=document.createElement('div');d.innerHTML=html;return d.textContent.replace(/ /g,' ')}
+var H=window.H={esc:esc,shuffle:shuffle,txt:txt};
+
+/* ---------- voz ---------- */
+var voz=null,somLigado=true,fala=0,vozUsada='';
+function pontuar(v){var l=(v.lang||'').replace('_','-').toLowerCase();if(l.indexOf('pt-pt')!==0)return -99;var n=v.name||'',s=1;if(/natural|online|neural/i.test(n))s+=5;if(/raquel|h[eé]lia|joana|catarina|in[eê]s|fernanda/i.test(n))s+=4;if(/fernando|duarte|cristiano|diogo|tiago|daniel|male|masculin/i.test(n))s-=20;return s}
+function escolherVoz(){voz=null;try{var vs=speechSynthesis.getVoices(),best=0;for(var k=0;k<vs.length;k++){var p=pontuar(vs[k]);if(p>best){best=p;voz=vs[k]}}}catch(e){}
+  document.body.classList.toggle('sem-voz',!voz);var av=$('avisoVoz');
+  if(!voz){av.hidden=false;av.textContent='Este navegador não tem voz em português de Portugal. Para ouvir, abre esta página no Microsoft Edge.'}
+  else if(!/natural|online|neural/i.test(voz.name||'')){av.hidden=false;av.textContent='A voz deste navegador soa mais artificial. No Microsoft Edge a voz é mais natural.'}else av.hidden=true}
+if('speechSynthesis' in window){escolherVoz();try{speechSynthesis.addEventListener('voiceschanged',escolherVoz)}catch(e){}}else document.body.classList.add('sem-voz');
+function parar(){fala++;try{speechSynthesis.cancel()}catch(e){}}
+function unid(t){var N={mm:['milímetro','milímetros'],cm:['centímetro','centímetros'],dm:['decímetro','decímetros'],km:['quilómetro','quilómetros'],m:['metro','metros']};return String(t).replace(/(\d+)\s*(mm|cm|dm|km|m)(?![\wà-ú])/g,function(_,n,u){return n+' '+N[u][n==='1'?0:1]})}
+function falar(t,fim){t=unid(t);if(!voz||!somLigado){if(fim)fim();return}parar();var id=++fala;vozUsada=voz.name||'';
+  try{var u=new SpeechSynthesisUtterance(String(t));u.voice=voz;u.lang=voz.lang;u.rate=.86;u.onend=u.onerror=function(){if(id===fala&&fim)fim()};setTimeout(function(){if(id===fala)speechSynthesis.speak(u)},60)}catch(e){if(fim)fim()}}
+H.falar=falar;H.parar=parar;
+
+/* ---------- estado ---------- */
+var ecra=$('ecra');
+var R={},T={},bi=-1,ii=-1,bAt=-1,tIni=0,feitos={};
+try{feitos=JSON.parse(localStorage.getItem(APP.id+'_feitos')||'{}')}catch(e){feitos={}}
+function marca(id){feitos[id]=1;try{localStorage.setItem(APP.id+'_feitos',JSON.stringify(feitos))}catch(e){}}
+function tStart(b){tStop();bAt=b;tIni=Date.now()}
+function tStop(){if(bAt>=0){T[bAt]=(T[bAt]||0)+(Date.now()-tIni)/1000;bAt=-1}}
+function setProg(f,t){var b=$('barraP');if(b)b.style.width=Math.round(f*100)+'%';$('prog').textContent=t||'';
+  var q=document.querySelectorAll('.trilho .mq');var base=Math.max(.06,Math.min(.9,f));
+  for(var i=0;i<q.length;i++){q[i].style.left=Math.max(4,(base-i*.075)*100)+'%'}}
+
+function instr(t){if(!t)return '';return '<div class="instr"><button class="ouvir" data-fala="'+esc(t.replace(/\n/g,' '))+'" aria-label="Ouvir">🔊</button><div>'+t.split('\n').map(function(l){return '<p>'+l+'</p>'}).join('')+'</div></div>'}
+function ligarFala(){var bs=ecra.querySelectorAll('[data-fala]');for(var i=0;i<bs.length;i++)bs[i].addEventListener('click',function(){falar(txt(this.getAttribute('data-fala')))})}
+H.instr=instr;H.ligarFala=ligarFala;
+
+/* ---------- menu ---------- */
+function nItens(b){return b.tipo==='ver'?0:b.itens.length}
+function renderMenu(){
+  parar();tStop();bi=-1;
+  var cards=APP.blocos.map(function(b,i){
+    return '<button class="cartao" data-b="'+i+'"><b>'+esc(b.nome)+'</b>'+(feitos[b.id]?'<span class="feito">✔ feito</span>':'')+'<span class="tipo">'+esc(b.descr)+(b.tipo==='ver'?'':' · '+nItens(b)+' itens')+'</span></button>'}).join('');
+  ecra.innerHTML=instr(APP.menuInstr)+'<div class="res">'+APP.menuTexto+'</div>'+
+    '<div class="nav"><button class="btn forte" id="bTudo">Começar do princípio →</button></div>'+
+    '<p class="rot" style="margin-top:.8rem">Ou escolhe o nível que queres fazer. Podes saltar para qualquer um, por qualquer ordem:</p><div class="grelha uma menu-lista">'+cards+
+    '<button class="cartao" data-b="-1"><b>Ver o resumo</b><span class="tipo">o que já foi feito</span></button></div>';
+  ligarFala();setProg(0,'Menu');
+  $('bTudo').addEventListener('click',function(){irBloco(0,0)});
+  [].forEach.call(ecra.querySelectorAll('[data-b]'),function(b){b.addEventListener('click',function(){var k=+b.getAttribute('data-b');if(k<0)renderResumo();else irBloco(k,0)})});
+  window.scrollTo(0,0);
+  if(APP.autoler)setTimeout(function(){if(bi<0)falar(txt(APP.menuInstr.replace(/\n/g,' ')))},300);
+}
+function irBloco(b,i){parar();bi=b;ii=i||0;tStart(b);mostrar()}
+function mostrar(){
+  var b=APP.blocos[bi];window.scrollTo(0,0);
+  if(b.tipo==='ver'){
+    ecra.innerHTML='<div class="rot">'+esc(b.nome)+'</div><div id="corpo"></div>';
+    setProg(.02,esc(b.nome));
+    b.render($('corpo'),{fim:function(){fimBloco()},prog:function(f,t){setProg(f,t)},falar:falar});
+  }else if(ii>=b.itens.length){fimBloco()}
+  else renderItem(b,b.itens[ii]);
+}
+function fimBloco(){
+  var b=APP.blocos[bi];marca(b.id);tStop();
+  var tot=0,p=0;if(b.tipo!=='ver')b.itens.forEach(function(it){var r=R[b.id+'.'+it.id];if(r&&r.st!=='a'){tot++;if(r.st==='p')p++}});
+  var prox=bi+1<APP.blocos.length;
+  ecra.innerHTML=instr('Terminaste este nível! ✔')+(tot?'<div class="res">Acertaste à primeira em '+p+' de '+tot+'.</div>':'')+
+    '<div class="nav">'+(prox?'<button class="btn forte" id="bProx">Próximo nível →</button>':'')+'<button class="btn" id="bMenu2">Voltar ao menu</button>'+(b.tipo!=='ver'?'<button class="btn disc" id="bRep">Repetir este nível</button>':'')+'</div>';
+  ligarFala();setProg(1,'Nível concluído');
+  if(prox)$('bProx').addEventListener('click',function(){irBloco(bi+1,0)});
+  $('bMenu2').addEventListener('click',renderMenu);
+  if(b.tipo!=='ver')$('bRep').addEventListener('click',function(){irBloco(bi,0)});
+  window.scrollTo(0,0);
+}
+function renderItem(b,it){
+  var done=false,k=b.id+'.'+it.id,n=b.itens.length,tent0=0;
+  ecra.innerHTML='<div class="rot">'+esc(b.nome)+' · '+(ii+1)+' de '+n+'</div>'+instr(it.instr)+'<div id="corpo"></div><div class="msg" id="msg"></div><div class="nav"><button class="btn forte" id="bSeg" disabled>Continuar →</button></div>';
+  ligarFala();setProg(ii/n,esc(b.nome)+' · item '+(ii+1)+' de '+n);
+  var ctx={
+    msg:function(t,c){var m=$('msg');m.className='msg '+(c||'info');m.textContent=t},
+    falar:falar,
+    concluir:function(st,f,det){
+      if(done)return;done=true;
+      R[k]={st:st,rot:it.rot||it.id,tag:it.tag||'',bloco:b.nome,det:det||''};
+      var m=$('msg');
+      if(st==='p'){m.className='msg ok';m.textContent='Muito bem!'}
+      else if(st==='s'){m.className='msg ok';m.textContent='Conseguiste à segunda. Muito bem!'}
+      else if(st==='m'){m.className='msg info';m.textContent='Esta é a resposta. Vamos continuar.'}
+      else{m.className='msg';m.textContent=''}
+      $('bSeg').disabled=false;setProg((ii+1)/n,esc(b.nome)+' · item '+(ii+1)+' de '+n);
+      if(f)falar(f);
+    }
+  };
+  $('bSeg').addEventListener('click',function(){parar();ii++;mostrar()});
+  it.render($('corpo'),ctx);
+  if(APP.autoler&&it.instr)setTimeout(function(){if(!done)falar(txt(it.instr.replace(/\n/g,' ')))},350);
+}
+
+/* ---------- componentes de itens ---------- */
+H.escolha=function(corpo,ctx,o){
+  var idx=o.opcoes.map(function(_,i){return i});if(o.embaralhar!==false)idx=shuffle(idx);
+  corpo.innerHTML=(o.html||'')+'<div class="grelha '+(o.cols||'')+'" id="ops"></div>';
+  var ops=corpo.querySelector('#ops'),tent=0,feito=false,btns={};
+  idx.forEach(function(i){var b=document.createElement('button');b.className='cartao'+(o.centro?' centro':'');b.innerHTML=o.opcoes[i];b.setAttribute('data-i',i);ops.appendChild(b);btns[i]=b;
+    b.addEventListener('click',function(){
+      if(feito)return;
+      if(o.lerOpcao)falar(o.falas?o.falas[i]:txt(o.opcoes[i]));
+      if(i===o.ok){feito=true;b.classList.add('certo');ctx.concluir(tent?'s':'p',o.fala,o.det&&tent?o.det:'')}
+      else{tent++;b.classList.add('errado');b.disabled=true;
+        if(tent>=2){feito=true;btns[o.ok].classList.add('certo');ctx.concluir('m',o.fala)}
+        else{ctx.msg(o.dica||'Quase! Tenta outra vez.','tenta');if(!o.lerOpcao)falar('Quase! Tenta outra vez.')}}});
+  });
+};
+H.multi=function(corpo,ctx,o){ // escolher n certas entre várias
+  var idx=shuffle(o.opcoes.map(function(_,i){return i})),sel=[],tent=0,feito=false;
+  corpo.innerHTML='<div class="grelha uma" id="ops"></div><div class="nav"><button class="btn" id="bConf" disabled>Confirmar</button></div>';
+  var ops=corpo.querySelector('#ops'),btns={};
+  idx.forEach(function(i){var b=document.createElement('button');b.className='cartao';b.innerHTML=o.opcoes[i];ops.appendChild(b);btns[i]=b;
+    b.addEventListener('click',function(){if(feito)return;var p=sel.indexOf(i);if(p>=0){sel.splice(p,1);b.classList.remove('sel')}else if(sel.length<o.n){sel.push(i);b.classList.add('sel');falar(txt(o.opcoes[i]))}
+      $('bConf').disabled=sel.length!==o.n})});
+  $('bConf').addEventListener('click',function(){
+    if(feito)return;var ok=sel.length===o.oks.length&&sel.every(function(x){return o.oks.indexOf(x)>=0});
+    if(ok){feito=true;sel.forEach(function(i){btns[i].classList.remove('sel');btns[i].classList.add('certo')});ctx.concluir(tent?'s':'p',o.fala)}
+    else{tent++;
+      if(tent>=2){feito=true;Object.keys(btns).forEach(function(i){btns[i].classList.remove('sel');btns[i].disabled=true});o.oks.forEach(function(i){btns[i].classList.add('certo')});ctx.concluir('m',o.fala)}
+      else{sel.forEach(function(i){btns[i].classList.remove('sel');btns[i].classList.add('treme')});sel=[];$('bConf').disabled=true;setTimeout(function(){[].forEach.call(ops.children,function(c){c.classList.remove('treme')})},450);ctx.msg('Quase! Lê outra vez e escolhe de novo.','tenta')}}});
+};
+H.ordenar=function(corpo,ctx,o){
+  var n=o.itens.length,ord=shuffle(o.itens.map(function(_,i){return i})),sel=[],tent=0,feito=false;
+  if(ord.every(function(x,i){return x===i}))ord.reverse();
+  function desenha(){
+    corpo.innerHTML=(o.html||'')+'<div class="grelha uma" id="ops">'+ord.map(function(i){var p=sel.indexOf(i);return '<button class="cartao'+(p>=0?' sel':'')+(feito?' certo':'')+'" data-i="'+i+'" style="padding-left:'+(p>=0?'2.2rem':'.85rem')+'">'+(p>=0?'<span class="ind">'+(p+1)+'</span>':'')+o.itens[i]+'</button>'}).join('')+'</div>'+(feito?'':'<div class="nav"><button class="btn disc" id="bLimpa">Recomeçar</button></div>');
+    [].forEach.call(corpo.querySelectorAll('#ops .cartao'),function(b){b.addEventListener('click',function(){
+      if(feito)return;var i=+b.getAttribute('data-i');if(sel.indexOf(i)>=0)return;sel.push(i);falar(txt(o.itens[i]));
+      if(sel.length===n){
+        var ok=sel.every(function(x,k){return x===k});
+        if(ok){feito=true;desenha();ctx.concluir(tent?'s':'p',o.fala)}
+        else{tent++;if(tent>=2){feito=true;sel=o.itens.map(function(_,i){return i});desenha();ctx.concluir('m',o.fala)}
+          else{sel=[];desenha();ctx.msg('Quase! Confere a ordem dos acontecimentos no texto e tenta de novo.','tenta')}}
+      }else desenha()})});
+    var l=$('bLimpa');if(l)l.addEventListener('click',function(){sel=[];desenha()});
+  }
+  desenha();
+};
+H.ligar=function(corpo,ctx,o){
+  var n=o.esq.length,dir=shuffle(o.dir.map(function(_,i){return i})),selL=-1,feitos2={},erros=0,fim=false;
+  function desenha(){
+    corpo.innerHTML=(o.html||'')+'<div class="par2 ligacoes"><div class="grelha uma" id="cl">'+o.esq.map(function(h,i){return '<button class="cartao'+(feitos2[i]!==undefined?' certo':(selL===i?' sel':''))+'" data-l="'+i+'">'+h+'</button>'}).join('')+'</div><div class="grelha uma" id="cr">'+dir.map(function(j){return '<button class="cartao'+(feitos2[j]!==undefined?' certo':'')+'" data-r="'+j+'">'+o.dir[j]+'</button>'}).join('')+'</div></div>';
+    [].forEach.call(corpo.querySelectorAll('[data-l]'),function(b){b.addEventListener('click',function(){if(fim)return;var i=+b.getAttribute('data-l');if(feitos2[i]!==undefined)return;selL=i;falar(txt(o.esq[i]));desenha()})});
+    [].forEach.call(corpo.querySelectorAll('[data-r]'),function(b){b.addEventListener('click',function(){
+      if(fim)return;var j=+b.getAttribute('data-r');if(feitos2[j]!==undefined)return;
+      if(selL<0){ctx.msg('Toca primeiro numa frase da coluna da esquerda.','tenta');return}
+      if(j===selL){feitos2[j]=1;selL=-1;falar(txt(o.esq[j])+' '+txt(o.dir[j]));desenha();
+        if(Object.keys(feitos2).length===n){fim=true;ctx.concluir(erros?'s':'p',o.fala)}}
+      else{erros++;b.classList.add('errado','treme');ctx.msg('Essas duas não combinam. Tenta outra vez.','tenta');
+        if(erros>=3){fim=true;for(var q=0;q<n;q++)feitos2[q]=1;setTimeout(desenha,400);ctx.concluir('m',o.fala)}
+        else{selL=-1;setTimeout(desenha,450)}}})});
+  }
+  desenha();
+};
+H.classificar=function(corpo,ctx,o){
+  var n=o.cartoes.length,pos={},sel=-1,erros=0,fim=false;
+  function desenha(){
+    var livres=o.cartoes.map(function(c,i){return i}).filter(function(i){return pos[i]===undefined});
+    corpo.innerHTML=(o.html||'')+'<div class="grelha uma" id="ops">'+livres.map(function(i){return '<button class="cartao'+(sel===i?' sel':'')+'" data-i="'+i+'">'+o.cartoes[i].t+'</button>'}).join('')+'</div>'+
+      '<div class="caixas">'+o.caixas.map(function(h,k){return '<div class="caixa-dest'+(sel>=0?' alvoativo':'')+'" data-k="'+k+'"><h3>'+h+'</h3><div class="dentro">'+o.cartoes.map(function(c,i){return pos[i]===k?'<span>'+c.t+'</span>':''}).join('')+'</div></div>'}).join('')+'</div>';
+    [].forEach.call(corpo.querySelectorAll('#ops .cartao'),function(b){b.addEventListener('click',function(){if(fim)return;sel=+b.getAttribute('data-i');falar(txt(o.cartoes[sel].t));desenha()})});
+    [].forEach.call(corpo.querySelectorAll('.caixa-dest'),function(c){c.addEventListener('click',function(){
+      if(fim)return;if(sel<0){ctx.msg('Toca primeiro numa carta e depois na caixa certa.','tenta');return}
+      var k=+c.getAttribute('data-k');
+      if(o.cartoes[sel].c===k){pos[sel]=k;sel=-1;ctx.msg('','');desenha();if(Object.keys(pos).length===n){fim=true;ctx.concluir(erros?'s':'p',o.fala)}}
+      else{erros++;ctx.msg(o.dica||'Essa não é a caixa certa. Pensa outra vez.','tenta');
+        if(erros>=3){fim=true;o.cartoes.forEach(function(cc,i){pos[i]=cc.c});sel=-1;desenha();ctx.concluir('m',o.fala)}else{sel=-1;desenha()}}})});
+  }
+  desenha();
+};
+H.lacunas=function(corpo,ctx,o){
+  var n=o.frases.length,ans=[],selW=-1,tent=0,fim=false,banco=shuffle(o.banco.map(function(_,i){return i})),trav=[];
+  for(var i=0;i<n;i++)ans.push(-1);
+  function desenha(){
+    corpo.innerHTML=(o.html||'')+o.frases.map(function(f,i){var w=ans[i]>=0?o.banco[ans[i]]:'';return '<div class="lac">'+(i+1)+'. '+f.pre+'<span class="espaco'+(trav[i]?' certo':'')+'" data-i="'+i+'">'+(w||'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;')+'</span>'+f.pos+'</div>'}).join('')+
+      '<div class="banco">'+banco.map(function(j){var usado=ans.indexOf(j)>=0;return '<button class="cartao'+(selW===j?' sel':'')+(usado?' usado':'')+'" data-w="'+j+'">'+o.banco[j]+'</button>'}).join('')+'</div>'+
+      (fim?'':'<div class="nav"><button class="btn" id="bVer"'+(ans.indexOf(-1)>=0?' disabled':'')+'>Verificar</button></div>');
+    [].forEach.call(corpo.querySelectorAll('[data-w]'),function(b){b.addEventListener('click',function(){if(fim)return;var j=+b.getAttribute('data-w');if(ans.indexOf(j)>=0)return;selW=j;falar(o.banco[j]);desenha()})});
+    [].forEach.call(corpo.querySelectorAll('.espaco'),function(s){s.addEventListener('click',function(){
+      if(fim)return;var i=+s.getAttribute('data-i');if(trav[i])return;
+      if(ans[i]>=0&&selW<0){ans[i]=-1;desenha();return}
+      if(selW>=0){ans[i]=selW;selW=-1;desenha()}else ctx.msg('Toca primeiro numa palavra do banco e depois no espaço.','tenta')})});
+    var v=$('bVer');if(v)v.addEventListener('click',function(){
+      tent++;var tudo=true;
+      o.frases.forEach(function(f,i){if(trav[i])return;if(ans[i]>=0&&o.banco[ans[i]]===f.ok)trav[i]=true;else{tudo=false}});
+      if(tudo){fim=true;desenha();ctx.concluir(tent>1?'s':'p',o.fala)}
+      else if(tent>=2){fim=true;o.frases.forEach(function(f,i){ans[i]=o.banco.indexOf(f.ok);trav[i]=true});desenha();ctx.concluir('m',o.fala)}
+      else{o.frases.forEach(function(f,i){if(!trav[i])ans[i]=-1});desenha();ctx.msg('Algumas estão certas e ficam. As outras voltam para o banco. Tenta outra vez.','tenta')}});
+  }
+  desenha();
+};
+H.tocarPalavra=function(corpo,ctx,o){
+  var toks=o.frase.split(' '),tent=0,feito=false;
+  function limpa(s){return s.replace(/[«».,:;!?"]/g,'').toLowerCase()}
+  corpo.innerHTML=(o.html||'')+'<div class="frase-grande">'+toks.map(function(t,i){return '<span class="pal" data-i="'+i+'">'+esc(t)+'</span>'}).join(' ')+'</div>';
+  var ps=[].slice.call(corpo.querySelectorAll('.pal'));
+  ps.forEach(function(p,i){p.addEventListener('click',function(){
+    if(feito)return;falar(limpa(toks[i]));
+    if(limpa(toks[i])===o.alvo){feito=true;p.classList.add('certo');ctx.concluir(tent?'s':'p',o.fala)}
+    else{tent++;p.classList.add('errado');
+      if(tent>=2){feito=true;ps.forEach(function(q,j){if(limpa(toks[j])===o.alvo)q.classList.add('certo')});ctx.concluir('m',o.fala)}
+      else ctx.msg('Quase! Procura o nome que diz «pequeno» ou «querido». Tenta outra vez.','tenta')}})});
+};
+/* texto em parágrafos com frases tocáveis */
+H.textoHTML=function(par,opt){opt=opt||{};var g=0;return par.map(function(p,pi){return '<p class="par">'+p.map(function(s){var h='<span class="fr" data-g="'+g+'">'+esc(s)+'</span>';g++;return h}).join(' ')+'</p>'}).join('')};
+H.aberta=function(corpo,ctx,o){
+  corpo.innerHTML=(o.html||'')+'<textarea class="livre" id="livre" rows="3" placeholder="Escreve aqui a tua resposta"></textarea><div class="nav"><button class="btn" id="bJa">Já respondi — ver exemplos</button></div><div id="modelo"></div>';
+  $('bJa').addEventListener('click',function(){
+    var t=$('livre').value.trim();this.disabled=true;
+    $('modelo').innerHTML='<div class="modelo"><b>Exemplos de boas respostas:</b><ul>'+o.modelo.map(function(m){return '<li>'+m+'</li>'}).join('')+'</ul></div>'+(o.crit?'<div class="res"><b>Confere a tua resposta:</b><ul>'+o.crit.map(function(c){return '<li>'+c+'</li>'}).join('')+'</ul></div>':'');
+    ctx.concluir('a',null,t?'escreveu':'não escreveu');
+  });
+};
+/* inferência: pista + o que eu sei */
+H.inferencia=function(corpo,ctx,o){
+  var apoio=APP.variante==='apoio',tentP=0,tentR=0,estP='p',estR='p',fase=1;
+  corpo.innerHTML='<div class="frase-grande"><b>'+o.pergunta+'</b></div><div id="fase"></div>';
+  function fase1(){
+    var f=$('fase');
+    if(apoio){
+      var cs=shuffle(o.cands);
+      f.innerHTML='<div class="instr"><button class="ouvir" data-fala="Primeiro procura a pista. Toca na frase do texto que ajuda a responder." aria-label="Ouvir">🔊</button><div><p>Passo 1 · A <b>pista</b>: que frase do texto ajuda a responder?</p></div></div><div class="grelha uma" id="cands"></div>';
+      ligarFala();
+      cs.forEach(function(g){var b=document.createElement('button');b.className='cartao';b.textContent=o.frases[g];b.addEventListener('click',function(){if(fase!==1)return;falar(o.frases[g]);
+        if(g===o.pista){b.classList.add('certo');if(tentP)estP='s';fase2()}
+        else{tentP++;b.classList.add('errado');b.disabled=true;if(tentP>=2){estP='m';fase2()}else ctx.msg('Quase! Procura a frase que diz o que as personagens fazem.','tenta')}});
+        $('cands').appendChild(b)});
+    }else{
+      f.innerHTML='<div class="instr"><button class="ouvir" data-fala="Primeiro procura a pista. Toca na frase do texto que ajuda a responder." aria-label="Ouvir">🔊</button><div><p>Passo 1 · A <b>pista</b>: toca na frase do texto que ajuda a responder.</p></div></div><div class="texto prova">'+H.textoHTML(o.texto)+'</div>';
+      ligarFala();
+      [].forEach.call(f.querySelectorAll('.fr'),function(s){s.addEventListener('click',function(){if(fase!==1)return;var g=+s.getAttribute('data-g');
+        if(g===o.pista){s.classList.add('certo');if(tentP)estP='s';fase2()}
+        else{tentP++;s.classList.add('errado');setTimeout(function(){s.classList.remove('errado')},500);if(tentP>=2){estP='m';fase2()}else ctx.msg('Quase! Lê outra vez e procura a frase que ajuda a responder.','tenta')}})});
+    }
+  }
+  function fase2(){
+    fase=2;ctx.msg('','');
+    var f=$('fase');
+    f.innerHTML='<div class="pistacx"><b>Pista:</b> «'+esc(o.frases[o.pista])+'»</div><div class="pistacx" style="background:#eef6fd;border-color:#6fa3d6"><b style="color:#245a8d">O que eu sei:</b> '+o.sei+'</div>'+
+      '<div class="instr"><button class="ouvir" data-fala="Agora escolhe a resposta." aria-label="Ouvir">🔊</button><div><p>Passo 2 · Escolhe a resposta.</p></div></div><div class="grelha uma" id="ops"></div>';
+    ligarFala();
+    var idx=shuffle(o.opcoes.map(function(_,i){return i})),btns={};
+    idx.forEach(function(i){var b=document.createElement('button');b.className='cartao';b.textContent=o.opcoes[i];$('ops').appendChild(b);btns[i]=b;
+      b.addEventListener('click',function(){if(fase!==2)return;falar(o.opcoes[i]);
+        if(i===o.ok){b.classList.add('certo');if(tentR)estR='s';fim()}
+        else{tentR++;b.classList.add('errado');b.disabled=true;if(tentR>=2){estR='m';btns[o.ok].classList.add('certo');fim()}else ctx.msg('Quase! Junta a pista com o que já sabes.','tenta')}})});
+  }
+  function fim(){
+    fase=3;
+    var st=(estP==='m'||estR==='m')?'m':((estP==='s'||estR==='s')?'s':'p');
+    var det='pista '+(estP==='p'?'à 1.ª':estP==='s'?'à 2.ª':'mostrada')+'; resposta '+(estR==='p'?'à 1.ª':estR==='s'?'à 2.ª':'mostrada');
+    var d=document.createElement('div');d.className='pistacx';d.style.background='#e3f4ea';d.style.borderColor='#9ccfae';d.innerHTML='<b>Pista + o que eu sei ⇒ resposta:</b> '+o.final;$('fase').appendChild(d);
+    ctx.concluir(st,txt(o.final),det);
+  }
+  fase1();
+};
+
+/* ---------- resumo ---------- */
+function fmt(s){var m=Math.round(s/60);return m<1?'menos de 1 minuto':(m+' min')}
+function resumoTexto(){
+  var tot=0,p=0,L=[],porFazer=[],falhas=[],dm={t:0,p:0};
+  APP.blocos.forEach(function(b,k){
+    if(b.tipo==='ver'){if(!feitos[b.id])porFazer.push(b.nome);return}
+    var bt=0,bp=0,nr=0,f=[];
+    b.itens.forEach(function(it){var r=R[b.id+'.'+it.id];if(!r)return;
+      if(r.st==='a'){nr++;return}
+      bt++;if(r.st==='p')bp++;
+      if(r.tag==='dm'){dm.t++;if(r.st==='p')dm.p++}
+      if(r.st!=='p')f.push(r)});
+    tot+=bt;p+=bp;
+    if(bt||nr)L.push('  · '+b.nome+': '+bp+' de '+bt+(nr?' (e '+nr+' resposta'+(nr>1?'s':'')+' livre'+(nr>1?'s':'')+')':'')+(APP.variante==='apoio'&&T[k]?' — '+fmt(T[k]):''));
+    else porFazer.push(b.nome);
+    f.forEach(function(r){falhas.push('  · '+b.nome+' — '+r.rot+(r.tag==='dm'?' (dm)':'')+': '+(r.st==='s'?'acertou à 2.ª tentativa':'viu a resposta')+(r.det?' ('+r.det+')':''))});
+  });
+  var out=[APP.resumoTitulo,'- Acertou à primeira em '+tot0(p)+' de '+tot0(tot)+' itens.'];
+  function tot0(x){return x}
+  out=out.concat(L);
+  if(APP.variante==='apoio'){
+    if(dm.t)out.push('- Itens com dm: '+dm.p+' de '+dm.t+' à primeira.');
+    out.push('- Itens que não saíram à primeira:'+(falhas.length?'':' nenhum'));
+    out=out.concat(falhas);
+    if(porFazer.length)out.push('- Níveis ainda por fazer: '+porFazer.join('; ')+'.');
+    out.push('- Voz usada: '+(vozUsada||'sem voz')+'.');
+  }
+  return out.join('\n');
+}
+function renderResumo(){
+  parar();tStop();bi=-1;var r=resumoTexto();
+  var apoio=APP.variante==='apoio';
+  ecra.innerHTML=instr(apoio?'Este é o resumo do que fizeste.':'Este é o resumo do que já fizeste.')+'<div class="res">'+esc(r).replace(/\n/g,'<br>').replace(/ {2}·/g,'&nbsp;&nbsp;·')+'</div>'+
+    (apoio?'<div class="nav"><button class="btn" id="bMail">Enviar ao professor</button><button class="btn disc" id="bCop">Copiar o resumo</button></div><div class="msg info" id="msg">Enviar é opcional e só sai o que decidires enviar. Se o email não abrir, usa «Copiar o resumo» e cola-o num email.</div>':'<div class="res">Este resumo é só para ver em casa. Nada é enviado a ninguém.</div>')+
+    '<div class="nav"><button class="btn" id="bMenu2">Voltar ao menu</button></div>';
+  ligarFala();setProg(0,'Resumo');
+  $('bMenu2').addEventListener('click',renderMenu);
+  if(apoio){
+    $('bMail').addEventListener('click',function(){location.href='mailto:'+APP.email+'?subject='+encodeURIComponent(APP.assunto)+'&body='+encodeURIComponent(r)});
+    $('bCop').addEventListener('click',function(){var a=$('areaCopia');a.value=r;a.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}if(!ok&&navigator.clipboard){try{navigator.clipboard.writeText(r);ok=true}catch(e){}}
+      $('msg').textContent=ok?'Resumo copiado. Podes colá-lo num email.':'Não consegui copiar. Seleciona o texto acima e copia.'});
+  }
+  window.scrollTo(0,0);
+}
+
+/* ---------- barra de ferramentas ---------- */
+var tam=APP.variante==='apoio'?26:22;function aplicaTam(){document.documentElement.style.fontSize=tam+'px'}aplicaTam();
+$('bMenos').addEventListener('click',function(){if(tam>18){tam-=2;aplicaTam()}});
+$('bMais').addEventListener('click',function(){if(tam<38){tam+=2;aplicaTam()}});
+$('bSom').addEventListener('click',function(){somLigado=!somLigado;this.setAttribute('aria-pressed',somLigado);this.textContent='Som: '+(somLigado?'sim':'não');if(!somLigado)parar()});
+$('bMenu').addEventListener('click',renderMenu);
+$('bPausa').addEventListener('click',function(){parar();tStop();$('pausa').classList.add('ver')});
+$('bContinuar').addEventListener('click',function(){$('pausa').classList.remove('ver');if(bi>=0)tStart(bi)});
+H.irMenu=renderMenu;H.irBloco=irBloco;
+H.estado=function(){return {R:R,T:T,feitos:feitos,bi:bi,ii:ii,resumo:resumoTexto()}};
+if(APP.variante==='apoio')document.body.classList.add('apoio');
+document.body.classList.add('tema-'+APP.tema);
+H.start=renderMenu;
+})();
+</script><script>var METRO_HTML="<div class=\"ctl\"><button id=\"mDes\" class=\"forte\">Desdobrar \u25bc</button><button id=\"mDob\">Dobrar \u25b2</button><span class=\"nivel\" id=\"nivel\"></span></div>\n<div class=\"painel\"><b>Experimenta:</b> escolhe uma unidade e muda o tamanho com as setas (ou toca na r\u00e9gua). A r\u00e9gua mostra at\u00e9 onde chega a medida que escolheste.<br><b>Desafio:</b> marca <b>3 dm</b> e depois <b>30 cm</b>: chegam ao mesmo s\u00edtio? No \u00faltimo passo, marca <b>5 cm</b> e depois <b>50 mm</b>.</div>\n<div class=\"escolha\"><span>Unidade:</span><button class=\"un on\" data-u=\"dm\">dm</button><button class=\"un\" data-u=\"cm\">cm</button><button class=\"un\" data-u=\"mm\" hidden>mm</button>\n <button class=\"pm\" id=\"m10\" hidden>\u221210</button><button class=\"pm\" id=\"m1\">\u22121</button><span class=\"val\" id=\"val\"></span><button class=\"pm\" id=\"p1\">+1</button><button class=\"pm\" id=\"p10\" hidden>+10</button></div>\n<div class=\"mesa\" id=\"mesa\">\n <div class=\"linha\"><div class=\"rot\"><b><span class=\"u-m\">1 metro</span></b><span>a r\u00e9gua inteira</span></div><div class=\"reg\" id=\"r0\" style=\"grid-template-columns:1fr\"><div class=\"seg a-m n\" style=\"cursor:default\"><span class=\"tx\" style=\"font-size:.8rem\">1 m</span></div></div></div>\n <div class=\"linha dobra fechada\" id=\"L1\"><div class=\"rot\"><b><span class=\"u-dm\">10 dec\u00edmetros</span></b><span>cada parte \u00e9 <span class=\"frac\"><span class=\"n\">1</span><span class=\"d\">10</span></span> do metro</span></div><div class=\"reg gr\" id=\"r1\" style=\"grid-template-columns:repeat(10,1fr)\"></div></div>\n <div class=\"linha dobra fechada\" id=\"L2\"><div class=\"rot\"><b><span class=\"u-cm\">100 cent\u00edmetros</span></b><span>cada parte \u00e9 <span class=\"frac\"><span class=\"n\">1</span><span class=\"d\">100</span></span> do metro</span></div><div class=\"reg cm100\" id=\"r2\" style=\"grid-template-columns:repeat(100,1fr)\"></div></div>\n</div>\n<div class=\"mesa\" id=\"mesa2\" hidden>\n <div class=\"aviso\">Os mil\u00edmetros s\u00e3o <b>t\u00e3o pequenos</b> que <b>n\u00e3o se veem na r\u00e9gua de 1 m no ecr\u00e3 do computador</b>: 1 m tem 1000 mm e cada um fica mais fino do que um ponto do ecr\u00e3. Por isso, aqui v\u00eas s\u00f3 <b>1 dm</b> (a d\u00e9cima parte do metro), ampliado 10 vezes.</div>\n <div class=\"linha\"><div class=\"rot\"><b><span class=\"u-dm\">1 dec\u00edmetro</span></b><span>ampliado 10 vezes</span></div><div class=\"reg\" id=\"s0\" style=\"grid-template-columns:1fr\"><div class=\"seg a-dm n\" style=\"cursor:default\"><span class=\"tx\" style=\"font-size:.8rem\">1 dm</span></div></div></div>\n <div class=\"linha\"><div class=\"rot\"><b><span class=\"u-cm\">10 cent\u00edmetros</span></b><span>cada parte \u00e9 <span class=\"frac\"><span class=\"n\">1</span><span class=\"d\">10</span></span> do dm</span></div><div class=\"reg gr\" id=\"s1\" style=\"grid-template-columns:repeat(10,1fr)\"></div></div>\n <div class=\"linha\"><div class=\"rot\"><b><span class=\"u-mm\">100 mil\u00edmetros</span></b><span>cada cm tem 10 mm</span></div><div class=\"reg cm100\" id=\"s2\" style=\"grid-template-columns:repeat(100,1fr)\"></div></div>\n</div><div class=\"conta\" id=\"conta\"></div>\n<p class=\"dica\" id=\"dica\"></p>\n</div>";
+function initMetro(){
+var nv=0,v=300,u='dm',F={dm:100,cm:10,mm:1};
+var $=function(i){return document.getElementById(i)};
+function mk(id,N,cls,fn){var e=$(id);for(var i=0;i<N;i++){var d=document.createElement('div');d.className='seg '+cls;d.innerHTML='<i></i><span class="tx"></span>';e.appendChild(d);fn&&fn(d,i)}}
+mk('r1',10,'a-dm',function(d,i){d.querySelector('.tx').textContent=(i+1)+' dm';d.style.transitionDelay=(i*40)+'ms';d.addEventListener('click',function(){u='dm';v=(i+1)*100;draw()})});
+mk('r2',100,'a-cm',function(d,i){d.querySelector('.tx').textContent=((i+1)%10===0)?(i+1):'';d.addEventListener('click',function(){u='cm';v=(i+1)*10;draw()})});
+mk('s1',10,'a-cm',function(d,i){d.querySelector('.tx').textContent=(i+1)+' cm';d.addEventListener('click',function(){u='cm';v=(i+1)*10;draw()})});
+mk('s2',100,'a-mm',function(d,i){d.querySelector('.tx').textContent=((i+1)%10===0)?(i+1):'';d.addEventListener('click',function(){u='mm';v=i+1;draw()})});
+function dec(v){var m=Math.floor(v/1000),dm=Math.floor(v%1000/100),cm=Math.floor(v%100/10),mm=v%10,a=[];
+  if(m)a.push(m+' <span class="u-m">m</span>');if(dm)a.push(dm+' <span class="u-dm">dm</span>');if(cm)a.push(cm+' <span class="u-cm">cm</span>');if(mm)a.push(mm+' <span class="u-mm">mm</span>');return a.join(' e ')}
+function units(){return nv===3?['cm','mm']:['dm','cm']}
+function draw(){
+  var mmv=nv===3,max=mmv?100:1000;
+  $('mesa').hidden=mmv;$('mesa2').hidden=!mmv;
+  if(mmv&&v>100)v=100;if(!units().includes(u))u=units()[0];
+  v=Math.max(F[u],Math.min(max,Math.round(v/F[u])*F[u]));
+  [$('L1'),$('L2')].forEach(function(l,i){var ab=nv>i;l.classList.toggle('fechada',!ab);l.classList.toggle('aberta',ab)});
+  [].forEach.call($('r1').children,function(d,i){d.classList.toggle('fora',i*100>=v)});
+  [].forEach.call($('r2').children,function(d,i){d.classList.toggle('fora',i*10>=v)});
+  [].forEach.call($('s1').children,function(d,i){d.classList.toggle('fora',i*10>=v)});
+  [].forEach.call($('s2').children,function(d,i){d.classList.toggle('fora',i>=v)});
+  $('r0').firstElementChild.style.background='linear-gradient(90deg,#1565c0 '+(v/10)+'%,#c5d3e3 '+(v/10)+'%)';
+  $('s0').firstElementChild.style.background='linear-gradient(90deg,#2e7d32 '+v+'%,#b9d3ba '+v+'%)';
+  $('mDes').disabled=nv===3;$('mDob').disabled=nv===0;
+  if(window.__mProg)window.__mProg((nv+1)/4,'O metro articulado · passo '+(nv+1)+' de 4');$('nivel').textContent='Passo '+(nv+1)+' de 4 · '+['1 metro','metro → decímetros','decímetros → centímetros','centímetros → milímetros'][nv];
+  var bu=document.querySelectorAll('.un');
+  [].forEach.call(bu,function(b){b.hidden=units().indexOf(b.dataset.u)<0;b.classList.toggle('on',b.dataset.u===u)});
+  var x=Math.round(v/F[u]);$('val').innerHTML=x+' <span class="u-'+u+'">'+u+'</span>';
+  $('m10').hidden=$('p10').hidden=u!=='mm';
+  var c='A medida escolhida é <b>'+x+' <span class="u-'+u+'">'+u+'</span></b>.<br>= '+dec(v);
+  if(u!=='cm'&&v%10===0)c+=' &nbsp;= '+(v/10)+' <span class="u-cm">cm</span>';
+  if(u!=='dm'&&v%100===0&&!mmv)c+=' &nbsp;= '+(v/100)+' <span class="u-dm">dm</span>';
+  if(u!=='mm'&&mmv)c+=' &nbsp;= '+v+' <span class="u-mm">mm</span>';
+  if(v===1000)c+='<br>= <b>1 <span class="u-m">m</span></b>, a régua toda.';
+  $('conta').innerHTML=c;
+  $('dica').textContent=nv===0?'Desdobra a régua para ver os dm e os cm.':(nv===3?'Em 1 dm cabem 100 mm. No metro inteiro cabem 1000 mm.':'');
+}
+function step(d){var f=F[u],max=nv===3?100:1000;var x=Math.round(v/f)+d;x=Math.max(1,Math.min(max/f,x));v=x*f;draw()}
+document.querySelectorAll('.un').forEach(function(b){b.addEventListener('click',function(){u=b.dataset.u;draw()})});
+$('m1').onclick=function(){step(-1)};$('p1').onclick=function(){step(1)};$('m10').onclick=function(){step(-10)};$('p10').onclick=function(){step(10)};
+$('mDes').addEventListener('click',function(){if(nv<3){nv++;draw()}});
+$('mDob').addEventListener('click',function(){if(nv>0){nv--;draw()}});
+draw();
+}
+(function(){
+var H=window.H,A=window.APP,$=function(id){return document.getElementById(id)};
+function u(x){return '<span class="u-'+x+'">'+x+'</span>'}
+function q(n,x){return n+'&nbsp;'+u(x)}
+function frac(n,d){return '<span class="frac"><span class="n">'+n+'</span><span class="d">'+d+'</span></span>'}
+var COR={m:'#1565c0',dm:'#2e7d32',cm:'#e65100',mm:'#7b1fa2'};
+
+/* ---------- bloco A: metro articulado ---------- */
+function blocoVer(corpo,ctx){
+  corpo.innerHTML='<div id="metroA">'+METRO_HTML+'</div><div class="nav"><button class="btn forte" id="mFim">Terminar ✔</button></div>';
+  window.__mProg=function(f,t){ctx.prog(f,t)};
+  initMetro();
+  $('mFim').addEventListener('click',function(){window.__mProg=null;ctx.fim()});
+}
+
+/* ---------- tabela m|dm|cm|mm ---------- */
+var UN=['m','dm','cm','mm'];
+function tabHTML(row,fim,mod){ // row: 4 valores (digito|null); fim idx
+  var h='<div class="tabc">';
+  UN.forEach(function(x){h+='<div class="cab '+x+'">'+x+'</div>'});
+  for(var i=0;i<4;i++){
+    var fant=i>fim,v=row[i];
+    h+='<button class="cel '+UN[i]+(mod==='ler'||v===null&&false?' fixa':'')+(fant?' fant fixa':'')+(mod==='ler'?' fixa':'')+'" data-c="'+i+'" '+(mod==='ler'||fant?'disabled':'')+'>'+(fant?'':(v===null?'':v))+'</button>';
+  }
+  for(var j=0;j<4;j++)h+='<div class="fim" style="color:'+COR[UN[j]]+'">'+(j===fim?'▲ acaba aqui':'')+'</div>';
+  return h+'</div>';
+}
+function lerItem(id,row,fim,ok,opts,tag){
+  return {id:id,rot:'ler '+ok,tag:tag||'',instr:'Lê a medida que está na tabela. O número acaba na coluna marcada.',
+   render:function(c,ctx){H.escolha(c,ctx,{html:tabHTML(row,fim,'ler')+'<p class="alvo">Que medida está na tabela?</p>',opcoes:opts,ok:ok,centro:true,cols:'tres',fala:'Está certo. '+ctx_t(opts[ok])+'.',dica:'Quase! Lê os algarismos da esquerda para a direita, até à coluna marcada.'})}};
+}
+function ctx_t(h){return H.txt(h)}
+function tabItem(id,enun,alvo,esp,fim,fin,tag){ // esp: digitos esperados (null = vazio)
+  return {id:id,rot:H.txt(enun),tag:tag||'',instr:'Escreve a medida na tabela, uma coluna de cada vez. Os zeros também se escrevem.\n<b>'+enun+'</b>',
+   render:function(c,ctx){
+     var val=esp.map(function(){return null}),sel=-1,tent=0,fase=1,estF='p',estR='p';
+     function draw(){
+       var h='<div class="tabc">';UN.forEach(function(x){h+='<div class="cab '+x+'">'+x+'</div>'});
+       for(var i=0;i<4;i++){var fant=i>fim,vazio=esp[i]===null&&!fant;
+         h+='<button class="cel '+UN[i]+(sel===i?' sel':'')+(fant?' fant fixa':'')+(vazio?' fixa':'')+'" data-c="'+i+'" '+(fant||vazio||fase>1?'disabled':'')+'>'+(fant?'':(val[i]===null?'':val[i]))+'</button>'}
+       for(var j=0;j<4;j++)h+='<div class="fim" style="color:'+COR[UN[j]]+'">'+(j===fim?'▲ acaba aqui':'')+'</div>';
+       h+='</div>';
+       if(fase===1){h+='<div class="pad">';for(var d=0;d<10;d++)h+='<button data-d="'+d+'">'+d+'</button>';h+='<button class="apaga" data-d="x">apagar</button></div><div class="nav"><button class="btn forte" id="bVer">Verificar</button></div>'}
+       c.querySelector('#tab').innerHTML=h;
+       [].forEach.call(c.querySelectorAll('.cel'),function(b){b.addEventListener('click',function(){sel=+b.getAttribute('data-c');draw()})});
+       [].forEach.call(c.querySelectorAll('.pad button'),function(b){b.addEventListener('click',function(){
+         var d=b.getAttribute('data-d');if(sel<0){ctx.msg('Toca primeiro numa coluna.','tenta');return}
+         if(d==='x')val[sel]=null;else{val[sel]=+d;H.falar(d);var nx=sel+1;while(nx<=fim&&esp[nx]===null)nx++;sel=nx<=fim?nx:sel}
+         draw()})});
+       var v=c.querySelector('#bVer');if(v)v.addEventListener('click',verifica);
+     }
+     function verifica(){
+       var ok=true;for(var i=0;i<=fim;i++){if(esp[i]!==null&&val[i]!==esp[i])ok=false}
+       if(ok){if(tent)estF='s';passo2()}
+       else{tent++;
+         if(tent>=2){for(var i=0;i<=fim;i++)if(esp[i]!==null)val[i]=esp[i];estF='m';sel=-1;passo2()}
+         else{ctx.msg('Quase! Escreve cada algarismo na coluna da sua unidade. Os zeros também contam.','tenta')}}
+     }
+     function passo2(){
+       fase=2;sel=-1;draw();var lido=alvo;
+       if(!fin){ctx.msg('','');var m=document.createElement('div');m.className='pistacx';m.innerHTML='<b>Lê a tabela:</b> '+lido;c.appendChild(m);ctx.concluir(estF,H.txt(lido));return}
+       ctx.msg('','');
+       var d=document.createElement('div');d.id='fin';c.appendChild(d);
+       d.innerHTML='<div class="pistacx"><b>Na tabela lê-se:</b> '+lido+'</div>';
+       var s=document.createElement('div');d.appendChild(s);
+       H.escolha(s,{msg:ctx.msg,falar:ctx.falar,concluir:function(st,f){var r=(estF==='m'||st==='m')?'m':((estF==='s'||st==='s')?'s':'p');ctx.concluir(r,f)}},{html:'<p class="alvo">'+fin.p+'</p>',opcoes:fin.ops,ok:fin.ok,centro:true,cols:'tres',fala:fin.f});
+     }
+     c.innerHTML='<div class="alvo"><b>'+enun+'</b></div><div id="tab"></div>';draw();
+   }};
+}
+
+var B=[];
+/* ---------- B escada ---------- */
+function esc1(id,p,ops,ok,f,dica){return {id:id,rot:H.txt(p),instr:p,render:function(c,ctx){H.escolha(c,ctx,{opcoes:ops,ok:ok,centro:true,cols:'tres',fala:f,dica:dica})}}}
+var blB=[
+ esc1('b1','1 '+u('m')+' = ___ '+u('dm'),['10','100','1000'],0,'1 m = 10 dm.','Pensa: o metro dividiu-se em 10 partes iguais.'),
+ esc1('b2','1 '+u('dm')+' = ___ '+u('cm'),['10','100','1000'],0,'1 dm = 10 cm.','Pensa: o decímetro dividiu-se em 10 partes iguais.'),
+ esc1('b3','1 '+u('cm')+' = ___ '+u('mm'),['10','100','1000'],0,'1 cm = 10 mm.','Pensa: o centímetro dividiu-se em 10 partes iguais.'),
+ esc1('b4','1 '+u('m')+' = ___ '+u('cm'),['10','100','1000'],1,'1 m = 100 cm, porque 10 dm vezes 10 cm dá 100.','Um metro tem 10 dm e cada dm tem 10 cm.'),
+ esc1('b5','1 '+u('m')+' = ___ '+u('mm'),['100','1000','10 000'],1,'1 m = 1000 mm.','Um metro tem 100 cm e cada cm tem 10 mm.'),
+ {id:'b6',rot:'ligar fração e unidade',instr:'Liga cada unidade à parte do metro que ela é.',render:function(c,ctx){H.ligar(c,ctx,{esq:['1 '+u('dm'),'1 '+u('cm'),'1 '+u('mm')],dir:[frac(1,10)+' do metro',frac(1,100)+' do metro',frac(1,1000)+' do metro'],fala:'Um decímetro é um décimo do metro, um centímetro é um centésimo e um milímetro é um milésimo.'})}}
+];
+/* ---------- C unidade ---------- */
+function un1(id,p,ok,f){return {id:id,rot:p,instr:'Que unidade é a mais adequada para medir:\n<b>'+p+'</b>',render:function(c,ctx){H.escolha(c,ctx,{opcoes:[u('mm'),u('cm'),u('m'),u('km')],ok:ok,centro:true,cols:'tres',embaralhar:false,fala:f,dica:'Imagina o tamanho. Se for muito pequeno usa mm; se for muito grande usa km.'})}}}
+var blC=[
+ un1('c1','a espessura de uma moeda',0,'A espessura de uma moeda mede-se em milímetros.'),
+ un1('c2','o comprimento de um lápis',1,'Um lápis mede-se em centímetros.'),
+ un1('c3','o comprimento da sala de aula',2,'A sala mede-se em metros.'),
+ un1('c4','a distância de Ponta Delgada a Ribeira Grande',3,'Distâncias grandes medem-se em quilómetros.'),
+ un1('c5','a altura de uma porta',2,'A altura de uma porta mede-se em metros.')
+];
+/* ---------- D1 ler a tabela ---------- */
+var blD1=[
+ lerItem('d1','x',[1,5,0,null],2,[q(150,'cm'),q(15,'cm'),q(1500,'cm')],0),
+ lerItem('d2','x',[null,6,2,0],3,[q(620,'mm'),q(62,'mm'),q(6200,'mm')],0),
+ lerItem('d3','x',[2,0,8,null],2,[q(208,'cm'),q(28,'cm'),q(280,'cm')],0),
+ lerItem('d4','x',[3,4,0,0],3,[q(3400,'mm'),q(340,'mm'),q(34,'mm')],0)
+];
+blD1[0].rot='ler 150 cm';blD1[1].rot='ler 620 mm';blD1[2].rot='ler 208 cm';blD1[3].rot='ler 3400 mm';
+// opções: índice 0 é a certa só se ok=0; corrigir ok
+blD1[0].render=function(c,ctx){H.escolha(c,ctx,{html:tabHTML([1,5,0,null],2,'ler')+'<p class="alvo">Que medida está na tabela?</p>',opcoes:[q(150,'cm'),q(15,'cm'),q(1500,'cm')],ok:0,centro:true,cols:'tres',fala:'Lê-se cento e cinquenta centímetros.',dica:'Lê os algarismos da esquerda para a direita, até à coluna marcada.'})};
+blD1[1].render=function(c,ctx){H.escolha(c,ctx,{html:tabHTML([null,6,2,0],3,'ler')+'<p class="alvo">Que medida está na tabela?</p>',opcoes:[q(620,'mm'),q(62,'mm'),q(6200,'mm')],ok:0,centro:true,cols:'tres',fala:'Lê-se seiscentos e vinte milímetros.',dica:'A primeira coluna está vazia. Começa a ler onde há algarismos.'})};
+blD1[2].render=function(c,ctx){H.escolha(c,ctx,{html:tabHTML([2,0,8,null],2,'ler')+'<p class="alvo">Que medida está na tabela?</p>',opcoes:[q(208,'cm'),q(28,'cm'),q(280,'cm')],ok:0,centro:true,cols:'tres',fala:'Lê-se duzentos e oito centímetros. O zero também conta.',dica:'O zero também faz parte do número.'})};
+blD1[3].render=function(c,ctx){H.escolha(c,ctx,{html:tabHTML([3,4,0,0],3,'ler')+'<p class="alvo">Que medida está na tabela?</p>',opcoes:[q(3400,'mm'),q(340,'mm'),q(34,'mm')],ok:0,centro:true,cols:'tres',fala:'Lê-se três mil e quatrocentos milímetros.',dica:'Lê todos os algarismos, até à coluna dos milímetros.'})};
+/* ---------- D2 converter ---------- */
+var blD2=[
+ tabItem('e1','3 '+u('m')+' = ___ '+u('dm'),'30 dm',[3,0,null,null],1,null,'dm'),
+ tabItem('e2','5 '+u('cm')+' = ___ '+u('mm'),'50 mm',[null,null,5,0],3,null),
+ tabItem('e3','40 '+u('dm')+' = ___ '+u('m'),'40 dm, ou seja, 4 m e 0 dm',[4,0,null,null],1,{p:'Então 40 dm = ___ m',ops:[q(4,'m'),q(40,'m'),q(400,'m')],ok:0,f:'40 decímetros são 4 metros.'},'dm'),
+ tabItem('e4','600 '+u('cm')+' = ___ '+u('m'),'600 cm, ou seja, 6 m e 0 cm',[6,0,0,null],2,{p:'Então 600 cm = ___ m',ops:[q(6,'m'),q(60,'m'),q(600,'m')],ok:0,f:'600 centímetros são 6 metros.'}),
+ tabItem('e5','1 '+u('m')+' e 30 '+u('cm')+' = ___ '+u('cm'),'130 cm, ou seja, 1 m e 30 cm',[1,3,0,null],2,null),
+ tabItem('e6','70 '+u('mm')+' = ___ '+u('cm'),'70 mm, ou seja, 7 cm e 0 mm',[null,null,7,0],3,{p:'Então 70 mm = ___ cm',ops:[q(7,'cm'),q(70,'cm'),q(700,'cm')],ok:0,f:'70 milímetros são 7 centímetros.'}),
+ tabItem('e7','2 '+u('m')+' e 5 '+u('dm')+' = ___ '+u('dm'),'25 dm, ou seja, 2 m e 5 dm',[2,5,null,null],1,null,'dm')
+];
+/* ---------- E km ---------- */
+function km1(id,p,ops,ok,f,dica){return esc1(id,p,ops,ok,f,dica)}
+var blE=[
+ km1('k1','1 '+u('km')+' = ___ '+u('m'),['10','100','1000'],2,'1 km = 1000 m.','O quilómetro tem mil metros.'),
+ km1('k2','4 '+u('km')+' = ___ '+u('m'),['400','4000','40 000'],1,'4 km = 4000 m.','Cada quilómetro tem 1000 m.'),
+ km1('k3','7000 '+u('m')+' = ___ '+u('km'),['7','70','700'],0,'7000 m = 7 km.','Cada 1000 m fazem 1 km.'),
+ km1('k4','9000 '+u('m')+' = ___ '+u('km'),['9','90','900'],0,'9000 m = 9 km.','Cada 1000 m fazem 1 km.'),
+ {id:'k5',rot:'comparar 3 km e 2500 m',instr:'Qual é a distância maior?',render:function(c,ctx){H.escolha(c,ctx,{html:'<p class="alvo"><b>'+q(3,'km')+'</b> ou <b>'+q(2500,'m')+'</b>?</p>',opcoes:[q(3,'km'),q(2500,'m')],ok:0,centro:true,embaralhar:false,fala:'3 km são 3000 m, por isso 3 km é maior.',dica:'Passa os dois para metros.'})}}
+];
+/* ---------- F comparar e ordenar ---------- */
+function cmp(id,a,b,ok,tag,f){return {id:id,rot:H.txt(a+' ? '+b),tag:tag||'',instr:'Escolhe o sinal certo. A boca do crocodilo abre para o maior.',render:function(c,ctx){H.escolha(c,ctx,{html:'<p class="alvo" style="font-size:1.3rem"><b>'+a+'</b> &nbsp;___&nbsp; <b>'+b+'</b></p>',opcoes:['&lt;','=','&gt;'],ok:ok,centro:true,cols:'tres',embaralhar:false,fala:f,dica:'Passa as duas medidas para a mesma unidade.',lerOpcao:false})}}}
+var blF=[
+ cmp('f1',q(3,'dm'),q(25,'cm'),2,'dm','3 dm são 30 cm, por isso 3 dm é maior do que 25 cm.'),
+ cmp('f2',q(1,'m'),q(90,'cm'),2,'','1 m são 100 cm, por isso é maior do que 90 cm.'),
+ cmp('f3',q(50,'cm'),q(5,'dm'),1,'dm','5 dm são 50 cm. São iguais.'),
+ cmp('f4',q(700,'mm'),q(1,'m'),0,'','1 m são 1000 mm, por isso 700 mm é menor.'),
+ {id:'f5',rot:'ordenar 4 medidas',tag:'dm',instr:'Toca nas medidas, da <b>menor</b> para a <b>maior</b>.',render:function(c,ctx){H.ordenar(c,ctx,{itens:[q(400,'mm'),q(50,'cm'),q(1,'m'),q(12,'dm')],fala:'400 mm são 40 cm, depois 50 cm, depois 1 m que são 100 cm, e por fim 12 dm que são 120 cm.',html:'<p class="rot">Dica: passa tudo para centímetros.</p>'})}}
+];
+/* ---------- G problemas ---------- */
+function prob(id,tag,enun,passos){return {id:id,rot:'problema '+id,tag:tag,instr:'Lê o problema e resolve-o em 2 passos.',
+  render:function(c,ctx){
+    var k=0,pior='p';
+    c.innerHTML='<div class="frase-grande">'+enun+'</div><div id="ps"></div>';
+    function passo(){
+      var p=passos[k],d=document.createElement('div');d.className='res';d.innerHTML='<b>Passo '+(k+1)+'</b>';$('ps').appendChild(d);var s=document.createElement('div');d.appendChild(s);
+      H.escolha(s,{msg:ctx.msg,falar:ctx.falar,concluir:function(st,f){
+        if(st==='m')pior='m';else if(st==='s'&&pior==='p')pior='s';
+        k++;if(k<passos.length){ctx.msg('Certo! Vamos ao passo 2.','ok');passo()}else ctx.concluir(pior,f)}},
+        {html:'<p class="alvo" style="text-align:left">'+p.p+'</p>',opcoes:p.ops,ok:p.ok,centro:true,cols:'tres',fala:p.f,dica:p.dica||'Passa tudo para a mesma unidade antes de calcular.'});
+    }
+    passo();
+  }}}
+var blG=[
+ prob('g1','','O Rui tinha um fio de pesca com '+q(400,'cm')+'. Gastou '+q(70,'cm')+' e depois mais '+q(45,'cm')+'. Quantos centímetros de fio sobraram?',[
+  {p:'Quanto fio gastou ao todo? ('+q(70,'cm')+' + '+q(45,'cm')+')',ops:[q(25,'cm'),q(115,'cm'),q(105,'cm')],ok:1,f:'70 mais 45 dá 115 centímetros.'},
+  {p:'O fio tinha '+q(400,'cm')+'. Quanto sobrou?',ops:[q(285,'cm'),q(515,'cm'),q(355,'cm')],ok:0,f:'400 menos 115 dá 285 centímetros.'}]),
+ prob('g2','','Um caracol andou '+q(40,'cm')+' e depois mais '+q(60,'cm')+'. A folha está a '+q(130,'cm')+' do sítio onde ele começou. Quantos centímetros faltam para chegar à folha?',[
+  {p:'Quanto andou o caracol ao todo? ('+q(40,'cm')+' + '+q(60,'cm')+')',ops:[q(20,'cm'),q(100,'cm'),q(46,'cm')],ok:1,f:'40 mais 60 dá 100 centímetros.'},
+  {p:'A folha está a '+q(130,'cm')+'. Quanto falta andar?',ops:[q(30,'cm'),q(230,'cm'),q(70,'cm')],ok:0,f:'130 menos 100 dá 30 centímetros.'}]),
+ prob('g3','','A viagem de autocarro tem '+q(3000,'m')+'. O autocarro andou '+q(1200,'m')+' e depois mais '+q(800,'m')+'. Quantos metros faltam para chegar ao fim?',[
+  {p:'Quantos metros andou ao todo? ('+q(1200,'m')+' + '+q(800,'m')+')',ops:[q(400,'m'),q(2000,'m'),q(1800,'m')],ok:1,f:'1200 mais 800 dá 2000 metros.'},
+  {p:'A viagem tem '+q(3000,'m')+'. Quantos metros faltam?',ops:[q(1000,'m'),q(5000,'m'),q(2200,'m')],ok:0,f:'3000 menos 2000 dá 1000 metros.'}])
+];
+
+A.blocos=[
+ {id:'A',nome:'A · O metro articulado',descr:'desdobrar a régua: m, dm, cm e mm',tipo:'ver',render:blocoVer},
+ {id:'B',nome:'B · A escada do metro',descr:'quantos dm, cm e mm tem 1 m',itens:blB},
+ {id:'C',nome:'C · Escolher a unidade',descr:'mm, cm, m ou km',itens:blC},
+ {id:'D1',nome:'D · Ler a tabela',descr:'ler medidas na tabela m, dm, cm, mm',itens:blD1},
+ {id:'D2',nome:'E · Converter com a tabela',descr:'escrever na tabela e converter',itens:blD2},
+ {id:'E',nome:'F · O quilómetro',descr:'km e m',itens:blE},
+ {id:'F',nome:'G · Comparar e ordenar',descr:'com o crocodilo',itens:blF},
+ {id:'G',nome:'H · Problemas',descr:'problemas em 2 passos',itens:blG}
+];
+A.menuInstr='Escolhe por onde queres começar. Podes saltar os níveis que já sabes.';
+A.menuTexto='<b>Medidas de comprimento.</b> O nível A é uma régua que se desdobra: do metro aos dm, cm e mm. Os outros níveis são exercícios. Se já sabes uma parte, vai direto ao nível que queres treinar.';
+A.resumoTitulo='Resumo do TPC de Matemática — medidas de comprimento';
+A.autoler=A.variante==='apoio';
+H.start();
+})();
+</script>
+</body></html>
